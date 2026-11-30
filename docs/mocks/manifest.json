@@ -217,16 +217,13 @@
       "title": "Offices",
       "route": "/offices",
       "requirements": [
-        "L2-014",
-        "L2-016",
-        "L2-018",
-        "L2-019",
-        "L2-020",
-        "L2-037",
         "L2-038",
-        "L2-039",
-        "L2-041",
-        "L2-049"
+        "L2-049",
+        "L2-058",
+        "L2-059",
+        "L2-060",
+        "L2-061",
+        "L2-065"
       ],
       "states": [
         "default",
@@ -411,9 +408,9 @@
       "title": "Add an office",
       "opens_from": "offices",
       "requirements": [
-        "L2-037",
-        "L2-039",
-        "L2-044"
+        "L2-062",
+        "L2-063",
+        "L2-065"
       ],
       "states": [
         "default",
@@ -484,8 +481,8 @@
       "title": "Office added toast",
       "opens_from": "offices",
       "requirements": [
-        "L2-039",
-        "L2-049"
+        "L2-060",
+        "L2-062"
       ],
       "states": [
         "success"

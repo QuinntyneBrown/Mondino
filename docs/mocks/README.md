@@ -256,13 +256,10 @@ still picture keeps its pins.
 15. **The sheet's width.** `dialogs/invite` says a dialog is a sheet "under 576 px", as L2-037
     and the design system's dialog page do; the component CSS made it one under 640 px, with the
     Globe's stage. Journey 16 brought the CSS to 576 px (36rem), the phone's own breakpoint.
-16. **Offices has no requirement yet.** AGENTS.md says Mondino is "three ways in and four
-    screens"; Offices makes a fifth, and a tab in the header. The mocks give it the cross-cutting
-    requirements it already meets (local time, offset, weather, °C or °F, the kinds of moment,
-    every width, keyboard and touch, contrast, a source that fails). Before any code, L1 and L2
-    need requirements for offices, AGENTS.md's description of the app and L2-038's list of
-    screens need updating, and an ADR covers where an office's address, calendar and weather come
-    from.
+16. **Offices' requirements.** L1-019 and L2-058 to L2-065 (30 November 2026), with Offices
+    added to L2-038's navigation and the phone header's second row of tabs. AGENTS.md still
+    describes "four screens" and needs bringing in line, and an ADR covers where an office's
+    city search, calendar and weather come from, before any code.
 17. **Mondino Admin is not transcribed.** It has admins, members, an owner, roles, deactivating
     and moving teammates, archiving offices and deleting the team. AGENTS.md says Mondino has "no
     admins or roles: whoever makes a team is a teammate like any other", and a further application
@@ -301,7 +298,7 @@ Legend: ✅ mock exists · ➖ not applicable (reason in manifest) · ❌ missin
 | Invite Needed (`invite-needed`) | [✅](pages/invite-needed/default.html) | ➖ | ➖ | ➖ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-038`, `L2-043`, `L2-052`, `L2-053` |
 | Globe (`globe`) | [✅](pages/globe/default.html) | [✅](pages/globe/loading.html) | [✅](pages/globe/empty.html) | [✅](pages/globe/error.html) |  |  |  |  |  |  |  |  |  |  |  |  |  | [✅](pages/globe/selected.html) | [✅](pages/globe/selected-self.html) | [✅](pages/globe/selected-asleep.html) | [✅](pages/globe/pin-lifted.html) | [✅](pages/globe/just-joined.html) | [✅](pages/globe/group.html) | [✅](pages/globe/hundreds.html) | [✅](pages/globe/sharing-off.html) | [✅](pages/globe/quiet.html) | [✅](pages/globe/no-moments.html) | [✅](pages/globe/globe-unavailable.html) | [✅](pages/globe/fahrenheit-12-hour.html) | [✅](pages/globe/weather-unavailable.html) |  |  |  |  |  |  |  |  |  |  | `L2-005`, `L2-007`, `L2-008`, `L2-009`, `L2-010`, `L2-011`, `L2-012`, `L2-013`, `L2-014`, `L2-015`, `L2-016`, `L2-017`, `L2-018`, `L2-019`, `L2-021`, `L2-022`, `L2-023`, `L2-024`, `L2-025`, `L2-033`, `L2-034`, `L2-037`, `L2-038`, `L2-040`, `L2-049`, `L2-054` |
 | Team (`team`) | [✅](pages/team/default.html) | [✅](pages/team/loading.html) | [✅](pages/team/empty.html) | [✅](pages/team/error.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [✅](pages/team/hundreds.html) | [✅](pages/team/sharing-off.html) | [✅](pages/team/quiet.html) |  |  |  | [✅](pages/team/weather-unavailable.html) | [✅](pages/team/working.html) | [✅](pages/team/asleep.html) | [✅](pages/team/no-results.html) | [✅](pages/team/edge.html) | [✅](pages/team/hundreds-crowded-city.html) | [✅](pages/team/hundreds-no-match.html) |  |  |  |  | `L2-007`, `L2-014`, `L2-015`, `L2-016`, `L2-018`, `L2-019`, `L2-026`, `L2-027`, `L2-028`, `L2-034`, `L2-037`, `L2-038`, `L2-044`, `L2-047`, `L2-049`, `L2-054`, `L2-056` |
-| Offices (`offices`) | [✅](pages/offices/default.html) | [✅](pages/offices/loading.html) | [✅](pages/offices/empty.html) | [✅](pages/offices/error.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [✅](pages/offices/weather-unavailable.html) |  |  |  |  |  |  | [✅](pages/offices/closures-open.html) | [✅](pages/offices/after-hours.html) |  |  | `L2-014`, `L2-016`, `L2-018`, `L2-019`, `L2-020`, `L2-037`, `L2-038`, `L2-039`, `L2-041`, `L2-049` |
+| Offices (`offices`) | [✅](pages/offices/default.html) | [✅](pages/offices/loading.html) | [✅](pages/offices/empty.html) | [✅](pages/offices/error.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [✅](pages/offices/weather-unavailable.html) |  |  |  |  |  |  | [✅](pages/offices/closures-open.html) | [✅](pages/offices/after-hours.html) |  |  | `L2-038`, `L2-049`, `L2-058`, `L2-059`, `L2-060`, `L2-061`, `L2-065` |
 | Moments (`moments`) | [✅](pages/moments/default.html) | [✅](pages/moments/loading.html) | [✅](pages/moments/empty.html) | [✅](pages/moments/error.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [✅](pages/moments/no-results.html) |  |  |  |  |  | [✅](pages/moments/filtered.html) |  | `L2-007`, `L2-020`, `L2-029`, `L2-030`, `L2-037`, `L2-038`, `L2-049`, `L2-054` |
 | Profile & Settings (`profile`) | [✅](pages/profile/default.html) | [✅](pages/profile/loading.html) | ➖ | [✅](pages/profile/error.html) | [✅](pages/profile/locating.html) |  |  | [✅](pages/profile/lookup-unavailable.html) |  | [✅](pages/profile/invalid.html) |  |  | [✅](pages/profile/rate-limited.html) |  |  |  |  |  |  |  |  |  |  |  | [✅](pages/profile/sharing-off.html) |  |  |  |  |  |  |  |  |  |  |  |  |  |  | [✅](pages/profile/location-found.html) | `L2-007`, `L2-019`, `L2-022`, `L2-031`, `L2-032`, `L2-033`, `L2-034`, `L2-035`, `L2-036`, `L2-037`, `L2-038`, `L2-049`, `L2-054` |
 | Left Team (`left-team`) | [✅](pages/left-team/default.html) | ➖ | ➖ | ➖ |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | `L2-036`, `L2-052`, `L2-053` |
@@ -315,7 +312,7 @@ Legend: ✅ mock exists · ➖ not applicable (reason in manifest) · ❌ missin
 | Invite teammates (`invite`) | [✅](dialogs/invite/default.html) | ➖ | ➖ | [✅](dialogs/invite/copy-failed.html) |  |  |  |  | `L2-039`, `L2-054`, `L2-055` |
 | Leave the team (`leave-team`) | [✅](dialogs/leave-team/default.html) | [✅](dialogs/leave-team/busy.html) | ➖ |  | [✅](dialogs/leave-team/failed.html) |  |  |  | `L2-036`, `L2-039` |
 | Leave without saving (`unsaved-changes`) | [✅](dialogs/unsaved-changes/default.html) | ➖ | ➖ |  |  |  |  |  | `L2-035`, `L2-039` |
-| Add an office (`add-office`) | [✅](dialogs/add-office/default.html) | [✅](dialogs/add-office/busy.html) | [✅](dialogs/add-office/invalid.html) |  | [✅](dialogs/add-office/failed.html) | [✅](dialogs/add-office/choosing-city.html) | [✅](dialogs/add-office/no-match.html) | [✅](dialogs/add-office/city-chosen.html) | `L2-037`, `L2-039`, `L2-044` |
+| Add an office (`add-office`) | [✅](dialogs/add-office/default.html) | [✅](dialogs/add-office/busy.html) | [✅](dialogs/add-office/invalid.html) |  | [✅](dialogs/add-office/failed.html) | [✅](dialogs/add-office/choosing-city.html) | [✅](dialogs/add-office/no-match.html) | [✅](dialogs/add-office/city-chosen.html) | `L2-062`, `L2-063`, `L2-065` |
 
 ### Notifications
 
@@ -324,7 +321,7 @@ Legend: ✅ mock exists · ➖ not applicable (reason in manifest) · ❌ missin
 | Save bar (`settings-bar`) | [✅](notifications/settings-bar/info.html) | [✅](notifications/settings-bar/success.html) | ➖ | [✅](notifications/settings-bar/danger.html) | [✅](notifications/settings-bar/saving.html) | `L2-035` |
 | Invite link toast (`invite-link`) | ➖ | [✅](notifications/invite-link/success.html) | ➖ | [✅](notifications/invite-link/danger.html) |  | `L2-054` |
 | Could not refresh (`refresh-banner`) | ➖ | ➖ | [✅](notifications/refresh-banner/warning.html) | ➖ |  | `L2-048`, `L2-049` |
-| Office added toast (`office-added`) | ➖ | [✅](notifications/office-added/success.html) | ➖ | ➖ |  | `L2-039`, `L2-049` |
+| Office added toast (`office-added`) | ➖ | [✅](notifications/office-added/success.html) | ➖ | ➖ |  | `L2-060`, `L2-062` |
 
 <!-- coverage:end -->
 
