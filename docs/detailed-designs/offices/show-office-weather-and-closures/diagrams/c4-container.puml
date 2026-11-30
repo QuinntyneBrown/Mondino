@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Show an office's weather and closures
+
+
+Person(teammate, "Teammate", "Opens Offices")
+System_Boundary(mondino, "Mondino") {
+  Container(web, "Mondino web app", "Angular", "Weather now, five days, the next closure and the list; calls only the API")
+  Container(api, "Mondino API", "ASP.NET Core", "Reads forecasts once per city and the calendars, cached, behind breakers")
+  ContainerDb(db, "Mondino database", "PostgreSQL", "Offices and their cities")
+}
+System_Ext(openmeteo, "Open-Meteo", "Forecast for a position")
+System_Ext(holidays, "OpenHolidays", "Public holidays")
+
+Rel(teammate, web, "Uses", "HTTPS")
+Rel(web, api, "Reads offices, and one office once added", "JSON/HTTPS")
+Rel(api, db, "Reads", "EF Core")
+Rel(api, openmeteo, "Rounded position only", "JSON/HTTPS")
+Rel(api, holidays, "Country, region, year", "JSON/HTTPS")
+@enduml

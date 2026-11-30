@@ -12,11 +12,11 @@ is opened directly.
 The terms used below:
 
 - **breakpoint** — viewport width at which a layout changes: 576 px, 640 px, 768 px, 992 px, 1024 px and 1200 px (ADR 0027)
-- **shell** — what surrounds the four teammate screens: the header with its navigation, the refresh banner and the toast
-- **teammate screen** — one of Globe, Team, Moments and Profile & Settings, shown only to a teammate
+- **shell** — what surrounds the five teammate screens: the header with its navigation, the refresh banner and the toast
+- **teammate screen** — one of Globe, Team, Offices, Moments and Profile & Settings, shown only to a teammate
 - **membership** — record on the device that it has joined a team: the team's id, the teammate's id and the team's name
 
-A teammate reaches Globe, Team, Moments and Profile & Settings from every screen after joining,
+A teammate reaches Globe, Team, Offices, Moments and Profile & Settings from every screen after joining,
 and "Invite teammate" from the header of each. A person who is not a teammate of any team on
 the device and opens one of those addresses is shown, at that address, that an invite link is
 needed, and no team's data. An address that belongs to no screen says so. Join, Sign In,
@@ -114,9 +114,9 @@ else. Each screen renders its own `main`, which is the skip link's target.
 
 **`TeamShell`** — route component of the guarded parent route, in the `mondino` application.
 It provides `TeamStore`, `InviteLinkCopier` and `InviteDialogOpener` and renders `mo-app-header`, the refresh banner (`keep-team-fresh`),
-the router outlet that holds Globe, Team, Moments and Profile & Settings, and the toast. The
+the router outlet that holds Globe, Team, Offices, Moments and Profile & Settings, and the toast. The
 banner and the toast are therefore the same on all four screens and are not rendered by a
-page. `TeamShell` holds the three `NavItem`s (Globe, Team, Moments) and projects one link per
+page. `TeamShell` holds the four `NavItem`s (Globe, Team, Offices, Moments) and projects one link per
 item into the header's `nav` slot, and
 the link to Profile & Settings, the viewer's avatar with the accessible name "Profile &
 Settings", into its `me` slot. Each link is an anchor with `routerLink` and
@@ -133,8 +133,13 @@ and emits the output `invite` with its own element. From 768 px it shows an icon
 label (`app-header__invite-label`); under 768 px its stylesheet hides the label, so it is an
 icon alone, with the same accessible name, "Invite teammate". The header injects no router
 and no service. The navigation sits in the header at every width, and each target is at least
-44 × 44 px; under 360 px the header's gaps and the options' padding tighten, so the three
-options, the invite icon and the avatar fit at 320 px. The mark and wordmark link to the
+44 × 44 px. Four options, the mark, the invite icon and the avatar do not fit one row on a
+phone, so under 576 px the header wraps (`.app-header:has(> .segmented)`): the mark, the invite
+icon and the avatar stay on the first row, and the `nav` takes a second row as wide as the
+screen, each option an equal share of it. Under 360 px the options' text steps down one size, so
+the four fit from 320 px (L2-038). The header is then taller than `--layout-header-height`;
+the screens that size themselves by it (`message-page`, the Globe's stage) do so only from
+576 px, where the header keeps one row. The mark and wordmark link to the
 Globe. Only `TeamShell` renders the header: Join, Sign In, Create Team and the pages that say
 one thing show none and carry the mark and wordmark themselves.
 
@@ -177,7 +182,7 @@ level-1 (L1) requirement, cited by identifier.
 | L2 ID | Refines (L1) | Requirement |
 |-------|--------------|-------------|
 | `L2-037` | `L1-012` | Each screen has a one-column layout on a phone and uses the width it is given on a tablet and a desktop. Nothing is cut off and the page never scrolls sideways, from 320 px wide upward. |
-| `L2-038` | `L1-012` | Globe (`/globe`), Team (`/team`), Moments (`/moments`) and Profile & Settings (`/profile`) are reachable from every screen after joining. The header carries the lowercase wordmark **mondino**; on a phone it shows the mark without the wordmark. Join (`/join/{inviteToken}`), Sign In (`/sign-in`), Create Team (`/new`), Left Team (`/left`) and the pages that say one thing carry the wordmark and no navigation. |
+| `L2-038` | `L1-012` | Globe (`/globe`), Team (`/team`), Offices (`/offices`), Moments (`/moments`) and Profile & Settings (`/profile`) are reachable from every screen after joining. The header carries the lowercase wordmark **mondino**; on a phone it shows the mark without the wordmark. Join (`/join/{inviteToken}`), Sign In (`/sign-in`), Create Team (`/new`), Left Team (`/left`) and the pages that say one thing carry the wordmark and no navigation. |
 
 ## Diagrams
 

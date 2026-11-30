@@ -3,7 +3,7 @@
 ## Overview
 
 A team is made once and used for months. What it stores (the team and its invite link, its
-teammates and their pins, and its sign-in links) has to be there when a teammate comes back,
+teammates and their pins, its offices, and its sign-in links) has to be there when a teammate comes back,
 whatever happened to the `Mondino API` in between. This feature covers where a deployed Mondino
 keeps that data, how the API and the deployment reach it without a password, how a new
 version's changes to the database are applied, and how the API reports that it can reach its
@@ -132,7 +132,7 @@ requirement, cited by identifier. The health endpoints it builds are designed in
 
 | L2 ID | Refines (L1) | Requirement |
 |-------|--------------|-------------|
-| `L2-057` | `L1-018` | A deployed Mondino keeps what a team stores (the team and its invite link, its teammates and their pins, and its sign-in links) in a database, so a restart or a new version loses none of it and a teammate who comes back finds their team as they left it. A new version's changes to the database are applied by the deployment, before that version serves a request. |
+| `L2-057` | `L1-018` | A deployed Mondino keeps what a team stores (the team and its invite link, its teammates and their pins, its offices, and its sign-in links) in a database, so a restart or a new version loses none of it and a teammate who comes back finds their team as they left it. A new version's changes to the database are applied by the deployment, before that version serves a request. |
 
 ## Diagrams
 

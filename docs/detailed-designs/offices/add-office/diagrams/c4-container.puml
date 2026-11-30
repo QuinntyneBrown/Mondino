@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Add an office
+
+
+Person(teammate, "Teammate", "Uses Add office")
+System_Boundary(mondino, "Mondino") {
+  Container(web, "Mondino web app", "Angular", "The Add an office dialog; checks the form for convenience")
+  Container(api, "Mondino API", "ASP.NET Core", "City search from its own directory; validates and adds the office for a teammate of the team")
+  ContainerDb(db, "Mondino database", "PostgreSQL", "Teams, cities and offices")
+}
+
+Rel(teammate, web, "Uses", "HTTPS")
+Rel(web, api, "Searches cities, adds the office", "JSON/HTTPS")
+Rel(api, db, "Stores the office", "EF Core")
+@enduml

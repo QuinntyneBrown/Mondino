@@ -1,0 +1,44 @@
+@startuml
+title UML sequence behaviour — show an office's sky and closures
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+
+actor "Teammate" as actor
+box "Frontend — Mondino web app" #E0F2FE
+  participant "OfficesPage" as page
+  participant "OfficesStore" as store
+  participant "@mondino/domain" as domain
+  participant "OfficeCard" as card
+  participant "HttpOfficesApi" as client
+end box
+box "Backend — Mondino API" #D1FADF
+  participant "OfficesController" as controller
+end box
+
+page -> store : offices()
+store --> page : Office with forecast, forecastState and closures
+page -> domain : formatTemperature(7, unit), formatWind(24, unit), weatherLabel(rain, night)
+domain --> page : "7°", "24 km/h" (or "45°", "15 mph" in °F) (L2-060)
+page -> domain : nextClosure(closures, Toronto, now), whenLabel
+domain --> page : "Santa Claus Parade · 23 Nov" (L2-061)
+page -> card : OfficeView
+alt forecastState Available
+  card --> actor : WeatherNow, sunrise and sunset, Forecast with "High 9°", "Low 4°" for assistive technology
+else Unavailable
+  card --> actor : "Weather unavailable for Toronto.", "No forecast for Toronto right now. We’ll try again on the hour." (L2-060)
+else Pending, an office just added
+  card --> actor : Placeholders; "Weather for Bologna is on its way."
+  store -> client : getOffice(teamId, officeId)
+  client -> controller : GET /api/teams/{teamId}/offices/{officeId}
+  controller --> client : OfficeDto with its forecast
+  client --> store : Office
+  store --> page : The office's forecast in place
+  page -> card : OfficeView
+  card --> actor : The weather replaces the placeholders, no reload (L2-060)
+end
+actor -> card : Use "3 upcoming closures and events"
+card --> actor : The list opens in place; open state exposed (L2-061)
+@enduml

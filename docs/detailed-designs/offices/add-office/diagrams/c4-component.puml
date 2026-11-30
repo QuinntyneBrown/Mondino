@@ -1,0 +1,40 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Add an office
+
+
+Person(teammate, "Teammate", "Any teammate")
+Container_Boundary(web, "Mondino web app") {
+  Component(opener, "AddOfficeDialogOpener", "Angular service", "Imports the dialog and CDK Dialog on first use")
+  Component(dialog, "AddOfficeDialog", "Angular component, CDK Dialog", "Fields, summary, busy and failed")
+  Component(form, "AddOfficeForm", "Angular service, provided by the dialog", "Debounced search, add, state")
+  Component(search, "CitySearch", "Presentation component", "Search, listbox, chosen city")
+  Component(store, "OfficesStore", "Angular service", "added(office), fill(officeId)")
+  Component(client, "HttpOfficesApi", "OFFICES_API", "searchCities, addOffice")
+}
+Container_Boundary(api, "Mondino API") {
+  Component(ctrl, "OfficesController", "ASP.NET Core controller", "POST office-city-searches, POST offices")
+  Component(limits, "RateLimitPolicies", "office-city-search", "30 a minute per teammate")
+  Component(scope, "TeamScopeBehaviour", "MediatR behaviour", "A teammate of this team only")
+  Component(searchh, "SearchOfficeCitiesQueryHandler", "MediatR handler", "At most five cities")
+  Component(addh, "AddOfficeCommandHandler", "MediatR handler", "Normalises, validates, adds, saves")
+  Component(dir, "ICityDirectory", "Application interface", "SearchAll, Find")
+  ComponentDb(db, "Mondino database", "PostgreSQL", "Cities, offices")
+}
+
+Rel(teammate, opener, "Uses Add office")
+Rel(opener, dialog, "Opens")
+Rel(dialog, search, "Renders")
+Rel(dialog, form, "Asks to search and add")
+Rel(form, client, "Calls")
+Rel(form, store, "Hands the new office to")
+Rel(client, ctrl, "POST", "JSON/HTTPS")
+Rel(ctrl, limits, "Searches held to")
+Rel(ctrl, scope, "Sends through")
+Rel(scope, searchh, "Passes the search to")
+Rel(scope, addh, "Passes the command to")
+Rel(searchh, dir, "SearchAll")
+Rel(addh, dir, "Find")
+Rel(addh, db, "Saves", "EF Core")
+@enduml

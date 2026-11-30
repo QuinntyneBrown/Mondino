@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Show an office's weather and closures
+
+
+Person(teammate, "Teammate", "Reads the weather and the closures where an office is")
+System(mondino, "Mondino", "Reads each office city's weather and calendars, and shows them")
+System_Ext(openmeteo, "Open-Meteo", "Weather now and five days ahead for a position")
+System_Ext(holidays, "OpenHolidays", "Public holidays for a country and region")
+System_Ext(own, "Mondino's own calendar", "Local events near a position, a city's own holidays")
+
+Rel(teammate, mondino, "Reads each office's sky and closures in")
+Rel(mondino, openmeteo, "Gives a rounded position, reads the forecast", "HTTPS")
+Rel(mondino, holidays, "Gives a country, a region and a year, reads holidays", "HTTPS")
+Rel(mondino, own, "Reads local events near the city")
+@enduml

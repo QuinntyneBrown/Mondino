@@ -1,0 +1,21 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — View offices
+
+
+Person(teammate, "Teammate", "Opens Offices")
+System_Boundary(mondino, "Mondino") {
+  Container(web, "Mondino web app", "Angular", "Offices screen: a card per office, from 320 px to the widest desktop")
+  Container(api, "Mondino API", "ASP.NET Core", "Answers a team's offices to its own teammates only")
+  ContainerDb(db, "Mondino database", "PostgreSQL", "Teams, teammates, cities and offices")
+}
+System_Ext(openmeteo, "Open-Meteo", "Weather for a position")
+System_Ext(calendars, "Holiday and event calendars", "Holidays and local events")
+
+Rel(teammate, web, "Uses", "HTTPS")
+Rel(web, api, "Reads the team's offices", "JSON/HTTPS")
+Rel(api, db, "Reads offices and teammates", "EF Core")
+Rel(api, openmeteo, "Reads weather for an office's city", "JSON/HTTPS")
+Rel(api, calendars, "Reads closures and events", "JSON/HTTPS")
+@enduml

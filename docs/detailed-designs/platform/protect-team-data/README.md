@@ -69,9 +69,10 @@ behind them.
 
 - **`ITeamScopedRequest`** — interface in `Mondino.Application` with `Guid TeamId`.
   `GetPinsQuery`, `GetMomentsQuery`, `GetProfileQuery`, `UpdateProfileCommand`,
-  `LeaveTeamCommand` and `ResetInviteLinkCommand` implement it. Any teammate of a team may
-  reset its invite link (`invite-teammates`, L2-055): Mondino has no roles, and the team scope
-  is the whole rule.
+  `LeaveTeamCommand`, `ResetInviteLinkCommand`, `GetOfficesQuery`, `GetOfficeQuery`,
+  `SearchOfficeCitiesQuery` and `AddOfficeCommand` (`offices/`) implement it. Any teammate of a
+  team may reset its invite link (`invite-teammates`, L2-055) and add an office
+  (`offices/add-office`, L2-063): Mondino has no roles, and the team scope is the whole rule.
 - **`TeamScopeBehaviour`** — MediatR pipeline behaviour. For an `ITeamScopedRequest` it
   compares the request's `TeamId` with `ICurrentTeammate.TeamId`. When they differ, it stops
   the pipeline with `team_not_found`, written as 404. A team that exists and a team that does
@@ -214,7 +215,7 @@ level-1 (L1) requirement, cited by identifier.
 |-------|--------------|-------------|
 | `L2-007` | `L1-002` | A postal code is returned only to the teammate it belongs to, on their own Join and Profile & Settings screens. Everything another teammate receives carries the city and country only. |
 | `L2-043` | `L1-014` | The backend decides what is allowed. Every request must come from a teammate of the team it concerns, except those that are open to anyone (L2-045): opening an invite link, looking up a postal code or finding a city while joining or making a team, joining, making a team, asking for a sign-in link and opening one. What the browser shows or hides is a convenience and never the rule. Mondino has no roles: the teammate who made a team is a teammate like any other. |
-| `L2-044` | `L1-014` | Every value from a browser is validated by the backend whatever the frontend checked. A teammate's name, a team's name, an email, a city, a moment's title and detail, what is typed in a search and the address of a page that is not there are rendered as text, never as HTML, wherever they appear. |
+| `L2-044` | `L1-014` | Every value from a browser is validated by the backend whatever the frontend checked. A teammate's name, a team's name, an email, a city, a moment's title and detail, an office's name and street address, what is typed in a search and the address of a page that is not there are rendered as text, never as HTML, wherever they appear. |
 | `L2-045` | `L1-014` | Opening an invite link, looking up a postal code or finding a city while joining, and joining are open to anyone who holds an invite link. Sign In (asking for a sign-in link and opening one) and Create Team (its postal code lookup, its search for a city and making the team) are open to anyone at all. Each is marked as open explicitly and is rate limited, with one exception: making a team is the one open request with no rate limit (ADR 0016). Create Team's postal code lookup and its search for a city stay limited. |
 
 ## Diagrams
