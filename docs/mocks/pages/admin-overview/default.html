@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Overview · default — Mondino mocks</title>
+<meta name="mock:kind" content="page">
+<meta name="mock:screen" content="admin-overview">
+<meta name="mock:state" content="default">
+<meta name="description" content="Mondino Admin’s first screen: every office right now with its local time, weather and next closure, the invites waiting for an answer, the next holiday closures and the recent changes to the team.">
+<link rel="stylesheet" href="../../assets/tokens.css">
+<link rel="stylesheet" href="../../assets/ui.css">
+<link rel="stylesheet" href="../../assets/mock.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="admin">
+<header class="admin__side">
+  <div class="admin__brand"><a class="brand" href="../../pages/admin-overview/default.html" aria-label="Mondino Admin home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle class="mark__body" cx="30" cy="34" r="25"/><ellipse class="mark__line" cx="30" cy="34" rx="10" ry="25"/><path class="mark__line" d="M6.5 40.5C14 45 46 45 53.5 40.5"/><circle class="mark__pin" cx="49" cy="15" r="9"/></svg><span class="wordmark">mondino</span></a><span class="badge badge--square">Admin</span><span class="admin__me"><span class="avatar avatar--sm hue-1" role="img" aria-label="Sofia Bianchi, owner">SB</span></span></div>
+  <div class="admin__team"><p class="admin__team-label">Team</p><p class="admin__team-name">Northwind</p></div>
+  <nav class="admin-nav" aria-label="Primary"><ul><li><a class="admin-nav__link" href="../../pages/admin-overview/default.html" aria-current="page"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>Overview</a></li><li><a class="admin-nav__link" href="../../pages/admin-offices/default.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/></svg>Offices</a></li><li><a class="admin-nav__link" href="../../pages/admin-teammates/default.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>Teammates</a></li><li><a class="admin-nav__link" href="../../pages/admin-settings/default.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>Settings</a></li><li class="admin-nav__out"><a class="admin-nav__link" href="../../pages/globe/default.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>Open Mondino</a></li></ul></nav>
+  <div class="admin__foot"><a class="admin__open" href="../../pages/globe/default.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>Open Mondino</a><div class="admin__who"><span class="avatar avatar--sm hue-1" aria-hidden="true">SB</span><span><span class="admin__who-name">Sofia Bianchi</span><span class="admin__who-role">Owner</span></span></div></div>
+</header>
+<main id="main" class="admin__main">
+<div class="page">
+  <h1>Good afternoon, Sofia</h1>
+  <p class="page__lead tnum">Northwind · 20 teammates · 3 offices · 11 remote · 13 time zones</p>
+  <div class="admin-grid">
+    <section class="card admin-card" aria-labelledby="now-title">
+      <div class="section-head section-head--card"><h2 id="now-title">Offices right now</h2><a class="btn btn--sm" href="../../dialogs/admin-add-office/default.html"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Add office</a></div>
+      <table class="data-table data-table--now"><caption class="visually-hidden">Offices right now</caption><thead><tr><th scope="col">Office</th><th scope="col">Local time</th><th scope="col">Weather</th><th scope="col">Next closure</th><td></td></tr></thead>
+        <tbody>
+          <tr class="data-table__row">
+            <th scope="row"><a class="data-table__link" href="../../pages/admin-office/default.html">Toronto</a><span class="data-table__sub tnum">Ontario, Canada · 4 teammates</span></th>
+            <td class="data-table__end"><span class="data-table__clock tnum">10:05</span><span class="office-status office-status--open office-status--sm">Open</span></td>
+            <td><span class="data-table__weather tnum"><svg class="icon" role="img" aria-label="Rainy" viewBox="0 0 24 24"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/></svg><strong>7°</strong><span class="data-table__muted">/ <span class="visually-hidden">low </span>4°</span></span></td>
+            <td class="data-table__wide data-table__muted tnum"><span class="data-table__next"><svg class="icon icon--sm" role="img" aria-label="Local event" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg><span><strong>Santa Claus Parade</strong> · 23 Nov</span></span></td>
+            <td class="data-table__desk data-table__go" aria-hidden="true"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></td>
+          </tr>
+          <tr class="data-table__row">
+            <th scope="row"><a class="data-table__link" href="../../pages/admin-office/default.html">Milan</a><span class="data-table__sub tnum">Lombardy, Italy · 3 teammates</span></th>
+            <td class="data-table__end"><span class="data-table__clock tnum">15:05</span><span class="office-status office-status--open office-status--sm">Open</span></td>
+            <td><span class="data-table__weather tnum"><svg class="icon" role="img" aria-label="Foggy" viewBox="0 0 24 24"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 17H7"/><path d="M17 21H9"/></svg><strong>13°</strong><span class="data-table__muted">/ <span class="visually-hidden">low </span>8°</span></span></td>
+            <td class="data-table__wide data-table__muted tnum"><span class="data-table__next"><svg class="icon icon--sm" role="img" aria-label="Holiday" viewBox="0 0 24 24"><path d="M4.2 4.2A2 2 0 0 0 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 1.82-1.18"/><path d="M21 15.5V6a2 2 0 0 0-2-2H9.5"/><path d="M16 2v4"/><path d="M3 10h7"/><path d="M21 10h-5.5"/><path d="m2 2 20 20"/></svg><span><strong>Ognissanti</strong> · In 5 days</span></span></td>
+            <td class="data-table__desk data-table__go" aria-hidden="true"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></td>
+          </tr>
+          <tr class="data-table__row">
+            <th scope="row"><a class="data-table__link" href="../../pages/admin-office/default.html">Rome</a><span class="data-table__sub tnum">Lazio, Italy · 2 teammates</span></th>
+            <td class="data-table__end"><span class="data-table__clock tnum">15:05</span><span class="office-status office-status--open office-status--sm">Open</span></td>
+            <td><span class="data-table__weather tnum"><svg class="icon" role="img" aria-label="Partly cloudy" viewBox="0 0 24 24"><path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/></svg><strong>18°</strong><span class="data-table__muted">/ <span class="visually-hidden">low </span>11°</span></span></td>
+            <td class="data-table__wide data-table__muted tnum"><span class="data-table__next"><svg class="icon icon--sm" role="img" aria-label="Holiday" viewBox="0 0 24 24"><path d="M4.2 4.2A2 2 0 0 0 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 1.82-1.18"/><path d="M21 15.5V6a2 2 0 0 0-2-2H9.5"/><path d="M16 2v4"/><path d="M3 10h7"/><path d="M21 10h-5.5"/><path d="m2 2 20 20"/></svg><span><strong>Ognissanti</strong> · In 5 days</span></span></td>
+            <td class="data-table__desk data-table__go" aria-hidden="true"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></td>
+          </tr>
+        </tbody></table>
+    </section>
+    <div class="admin-grid__side">
+      <section aria-labelledby="inv-title">
+        <div class="section-head section-head--tight"><h2 id="inv-title">Invites waiting</h2><a class="btn btn--link" href="../../pages/admin-teammates/default.html">See teammates</a></div>
+        <ul class="invite-list"><li class="invite-row card"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg><span class="invite-row__body"><span class="invite-row__email">alessandro@northwind.co</span><span class="invite-row__meta">Rome · sent 2 days ago</span></span><span class="invite-row__actions"><button class="btn btn--sm btn--ghost" type="button" aria-label="Resend the invite to alessandro@northwind.co">Resend</button></span></li><li class="invite-row card"><svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg><span class="invite-row__body"><span class="invite-row__email">priyanka@northwind.co</span><span class="invite-row__meta">Toronto · sent 5 days ago</span></span><span class="invite-row__actions"><button class="btn btn--sm btn--ghost" type="button" aria-label="Resend the invite to priyanka@northwind.co">Resend</button></span></li></ul>
+      </section>
+      <section aria-labelledby="clo-title">
+        <h2 id="clo-title">Office closures</h2>
+        <ul class="plain-list"><li><span class="plain-list__when tnum">In 5 days</span><span class="plain-list__body"><strong>Milan</strong> · Ognissanti</span></li><li><span class="plain-list__when tnum">In 5 days</span><span class="plain-list__body"><strong>Rome</strong> · Ognissanti</span></li><li><span class="plain-list__when tnum">7 Dec</span><span class="plain-list__body"><strong>Milan</strong> · Sant’Ambrogio</span></li><li><span class="plain-list__when tnum">8 Dec</span><span class="plain-list__body"><strong>Milan</strong> · Immacolata</span></li></ul>
+      </section>
+    </div>
+  </div>
+  <section class="section-block section-block--changes" aria-labelledby="chg-title">
+    <h2 id="chg-title">Recent changes</h2>
+    <ol class="plain-list"><li><span class="plain-list__who">Ethan Clarke</span><span class="plain-list__what">changed Toronto’s hours to 09:00–17:30</span><span class="plain-list__trail">1 h ago</span></li><li><span class="plain-list__who">Marco Conti</span><span class="plain-list__what">invited alessandro@northwind.co to Rome</span><span class="plain-list__trail">2 days ago</span></li><li><span class="plain-list__who">Sofia Bianchi</span><span class="plain-list__what">added Sant’Ambrogio as a Milan closure</span><span class="plain-list__trail">3 days ago</span></li><li><span class="plain-list__who">Olivia Tremblay</span><span class="plain-list__what">moved Daniel Okoro to Toronto</span><span class="plain-list__trail">Last week</span></li><li><span class="plain-list__who">Sofia Bianchi</span><span class="plain-list__what">added the Rome office</span><span class="plain-list__trail">Last week</span></li></ol>
+  </section>
+</div>
+</main>
+</div>
+<p class="mock-note" style="top: 5rem; right: 1rem;">Mondino Admin is a second application with its own navigation: a sidebar from 1024 px, a bar with tabs under it. A row opens that office. The greeting follows the local hour: morning to 12:00, afternoon to 18:00, then evening.</p>
+<nav class="mock-bar" aria-label="Mock navigation">
+  <a class="mock-bar__home" href="../../index.html" aria-label="All mocks">⌂</a>
+  <span class="mock-bar__screen">Admin · Overview</span>
+  <ul class="mock-bar__states">
+    <li><a href="default.html" aria-current="page">default</a></li>
+    <li><a href="empty.html">empty</a></li>
+    <li><a href="loading.html">loading</a></li>
+    <li><a href="error.html">error</a></li>
+  </ul>
+  <button type="button" data-theme-toggle aria-pressed="false">☾ Dark</button>
+  <button type="button" data-chrome-toggle aria-label="Hide mock chrome">×</button>
+</nav>
+<script src="../../assets/mock.js"></script>
+</body>
+</html>

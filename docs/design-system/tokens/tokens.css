@@ -322,7 +322,7 @@
   --layout-container-message: 32rem; /* a page that says one thing */
   --layout-measure: 65ch;
   --layout-header-height: 4rem;
-  --layout-sidebar-width: 16rem;     /* the design system's own navigation; the product has no sidebar */
+  --layout-sidebar-width: 16rem;     /* the design system's own navigation, and Mondino Admin's sidebar */
   --layout-panel-width: 25rem;       /* the panel beside the globe */
   --layout-join-form-width: 32.5rem; /* the form beside the globe */
   --layout-pin-card-width: 21.25rem; /* "Your pin" beside the settings */

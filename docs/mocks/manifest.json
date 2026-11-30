@@ -230,10 +230,86 @@
         "closures-open",
         "after-hours",
         "weather-unavailable",
+        "fahrenheit-12-hour",
+        "just-added",
         "loading",
         "empty",
         "error"
       ]
+    },
+    {
+      "id": "admin-overview",
+      "kind": "page",
+      "title": "Admin · Overview",
+      "route": "/admin",
+      "requirements": [],
+      "states": [
+        "default",
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    {
+      "id": "admin-offices",
+      "kind": "page",
+      "title": "Admin · Offices",
+      "route": "/admin/offices",
+      "requirements": [],
+      "states": [
+        "default",
+        "just-added",
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    {
+      "id": "admin-office",
+      "kind": "page",
+      "title": "Admin · Office",
+      "route": "/admin/offices/{officeId}",
+      "requirements": [],
+      "states": [
+        "default",
+        "hours-changed",
+        "empty",
+        "weather-unavailable",
+        "loading",
+        "error"
+      ]
+    },
+    {
+      "id": "admin-teammates",
+      "kind": "page",
+      "title": "Admin · Teammates",
+      "route": "/admin/teammates",
+      "requirements": [],
+      "states": [
+        "default",
+        "filtered",
+        "no-results",
+        "loading",
+        "error"
+      ],
+      "not_applicable": {
+        "empty": "A team always has at least the teammate who made it, so the list is never empty; a filter or a search with no one is the no-results state."
+      }
+    },
+    {
+      "id": "admin-settings",
+      "kind": "page",
+      "title": "Admin · Settings",
+      "route": "/admin/settings",
+      "requirements": [],
+      "states": [
+        "default",
+        "loading",
+        "error"
+      ],
+      "not_applicable": {
+        "empty": "Settings always has values; it lists nothing that can be empty."
+      }
     },
     {
       "id": "moments",
@@ -423,6 +499,48 @@
       ]
     },
     {
+      "id": "admin-add-office",
+      "kind": "dialog",
+      "title": "Add an office (Admin)",
+      "opens_from": "admin-offices",
+      "requirements": [],
+      "states": [
+        "default"
+      ],
+      "not_applicable": {
+        "busy": "The same dialog as dialogs/add-office, whose busy state is drawn there; only the screen behind it differs.",
+        "invalid": "The same dialog as dialogs/add-office, whose invalid state is drawn there."
+      }
+    },
+    {
+      "id": "archive-office",
+      "kind": "dialog",
+      "title": "Archive an office",
+      "opens_from": "admin-office",
+      "requirements": [],
+      "states": [
+        "default",
+        "busy",
+        "failed"
+      ],
+      "not_applicable": {
+        "invalid": "The dialog has no inputs."
+      }
+    },
+    {
+      "id": "invite-teammates",
+      "kind": "dialog",
+      "title": "Invite teammates (Admin)",
+      "opens_from": "admin-teammates",
+      "requirements": [],
+      "states": [
+        "default",
+        "invalid",
+        "busy",
+        "failed"
+      ]
+    },
+    {
       "id": "settings-bar",
       "kind": "notification",
       "title": "Save bar",
@@ -491,6 +609,81 @@
         "info": "Adding an office says one thing, that it was added.",
         "warning": "A weather that has not arrived yet is drawn on the office's card, not in a toast.",
         "danger": "An office that could not be added is said in the dialog, add-office/failed, which keeps what was typed."
+      }
+    },
+    {
+      "id": "admin-office-added",
+      "kind": "notification",
+      "title": "Office added toast (Admin)",
+      "opens_from": "admin-offices",
+      "requirements": [],
+      "states": [
+        "success"
+      ],
+      "not_applicable": {
+        "info": "Adding an office either works or does not.",
+        "warning": "Adding an office either works or does not.",
+        "danger": "A failure is said in the dialog, where what was typed can be sent again (dialogs/add-office/failed)."
+      }
+    },
+    {
+      "id": "office-hours",
+      "kind": "notification",
+      "title": "Office hours toast",
+      "opens_from": "admin-office",
+      "requirements": [],
+      "states": [
+        "success",
+        "danger"
+      ],
+      "not_applicable": {
+        "info": "Hours are saved or they are not; there is nothing neutral to say.",
+        "warning": "Hours are saved or they are not."
+      }
+    },
+    {
+      "id": "invite-sent",
+      "kind": "notification",
+      "title": "Invite sent toast",
+      "opens_from": "admin-teammates",
+      "requirements": [],
+      "states": [
+        "success"
+      ],
+      "not_applicable": {
+        "info": "An invite is sent or it is not.",
+        "warning": "An invite is sent or it is not.",
+        "danger": "A failure is said in the dialog, where the email can be sent again (dialogs/invite-teammates/failed)."
+      }
+    },
+    {
+      "id": "teammate-moved",
+      "kind": "notification",
+      "title": "Teammate moved toast",
+      "opens_from": "admin-teammates",
+      "requirements": [],
+      "states": [
+        "success",
+        "danger"
+      ],
+      "not_applicable": {
+        "info": "A teammate is moved or is not.",
+        "warning": "A teammate is moved or is not."
+      }
+    },
+    {
+      "id": "team-settings",
+      "kind": "notification",
+      "title": "Team settings toast",
+      "opens_from": "admin-settings",
+      "requirements": [],
+      "states": [
+        "success",
+        "danger"
+      ],
+      "not_applicable": {
+        "info": "A setting is saved or it is not.",
+        "warning": "A setting is saved or it is not."
       }
     }
   ]
