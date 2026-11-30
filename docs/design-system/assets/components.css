@@ -1239,3 +1239,121 @@ code { font: var(--text-code); background: var(--color-bg-subtle); padding: 0 va
 .day-ribbon__band--night { background: color-mix(in srgb, var(--color-fg-default) 7%, transparent); }
 
 .dialog__panel { background: var(--color-bg-surface); }
+
+/* ---------- Offices: the places a team works from ------------------------------
+   One card per office: who and where, its time, its sky. Three columns from 62rem,
+   one under it. The office's status is said in words, the dot only repeats it. */
+.offices__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
+.offices__head > div { min-width: 0; }
+.offices__list { display: flex; flex-direction: column; gap: var(--space-5); margin-top: var(--space-8); }
+.office { padding: var(--space-5); border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-2xl); background: var(--color-bg-surface); }
+.office__grid { display: grid; gap: var(--space-6); }
+.office__col { min-width: 0; }
+.office__title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.office__name { font: var(--text-h2); font-size: var(--font-size-2xl); letter-spacing: var(--letter-spacing-tight); }
+.office__address { display: flex; align-items: flex-start; gap: var(--space-1-5); margin-top: var(--space-1); font: var(--text-body-sm); color: var(--color-fg-muted); }
+.office__address .icon { flex: none; margin-top: var(--space-0-5); }
+.office__people { margin-top: var(--space-5); }
+/* Each avatar is a 44px target; the avatars overlap by --space-1, so initials stay readable. */
+.office__people .avatar-group a { position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--target-comfortable); height: var(--target-comfortable); border-radius: var(--radius-full); text-decoration: none; }
+.office__people .avatar-group a:first-child { margin-left: calc((var(--avatar-size-md) - var(--target-comfortable)) / 2); }
+.office__people .avatar-group > a + a { margin-left: calc(var(--avatar-size-md) - var(--space-1) - var(--target-comfortable)); }
+.office__people .avatar-group a:hover, .office__people .avatar-group a:focus-visible { z-index: 1; }
+.office__people .avatar-group a:hover .avatar { translate: 0 calc(-1 * var(--space-0-5)); }
+.office__people .avatar { transition: translate var(--duration-fast) var(--ease-standard); }
+.office__count { margin-top: var(--space-2); font: var(--text-body-sm); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.office__clock { font: var(--text-clock); font-size: var(--font-size-4xl); letter-spacing: var(--letter-spacing-tight); font-variant-numeric: tabular-nums; }
+.office__day { margin-top: var(--space-2); font: var(--text-body-sm); color: var(--color-fg-muted); }
+.office__hours { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-top: var(--space-4); font: var(--text-body-sm); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.office__next { display: inline-flex; align-items: center; gap: var(--space-1-5); max-width: 100%; margin-top: var(--space-4); padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2); border-radius: var(--radius-full); background: var(--color-moment-subtle); color: var(--color-fg-default); font: var(--text-caption); }
+.office__next .icon { flex: none; }
+.office__next strong { overflow: hidden; font-weight: var(--font-weight-semibold); text-overflow: ellipsis; white-space: nowrap; }
+.office__next span { flex: none; }
+.office__sky { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.office__sun { font: var(--text-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.office__forecast { margin-top: var(--space-4); }
+.office__closures { margin-top: var(--space-5); padding-top: var(--space-2); border-top: var(--border-width-hairline) solid var(--color-border-default); }
+.office__closures summary { display: inline-flex; align-items: center; gap: var(--space-1-5); min-height: var(--target-comfortable); border-radius: var(--radius-sm); color: var(--color-fg-muted); font: var(--text-label); cursor: pointer; list-style: none; }
+.office__closures summary::-webkit-details-marker { display: none; }
+.office__closures summary:hover { color: var(--color-fg-default); }
+.office__closures summary .icon { transition: rotate var(--duration-fast) var(--ease-standard); }
+.office__closures[open] summary .icon { rotate: 90deg; }
+.office__closures ul { display: flex; flex-direction: column; gap: var(--space-2); padding: 0 0 var(--space-2) var(--space-6); }
+.office__closures li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); font: var(--text-body-sm); }
+.office__closures time { flex: none; width: 5rem; font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; }
+.office__closures strong { font-weight: var(--font-weight-medium); }
+.office__closures li span:last-child { color: var(--color-fg-muted); }
+@media (min-width: 36rem) { .office { padding: var(--space-7); } .office__clock { font-size: var(--font-size-5xl); } }
+@media (min-width: 62rem) {
+  .office__grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.5fr); gap: var(--space-8); }
+  .office__col + .office__col { padding-left: var(--space-8); border-left: var(--border-width-hairline) solid var(--color-border-default); }
+}
+@media (prefers-reduced-motion: reduce) { .office__people .avatar, .office__closures summary .icon { transition: none; } }
+
+/* A badge beside an office's name: "HQ", "Your office". */
+.badge { display: inline-flex; align-items: center; padding: var(--space-0-5) var(--space-2); border-radius: var(--radius-full); background: var(--color-bg-inverse); color: var(--color-fg-inverse); font: var(--text-caption); font-weight: var(--font-weight-semibold); }
+.badge--people { background: var(--color-people-subtle); color: var(--color-fg-people); }
+
+/* Whether an office's doors are open, in its own time. */
+.office-status { display: inline-flex; align-items: center; gap: var(--space-1-5); color: var(--color-fg-default); font: var(--text-label); white-space: nowrap; }
+.office-status::before { content: ""; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-full); background: var(--color-fg-muted); }
+.office-status--open::before { background: var(--color-working); }
+.office-status--closing::before { background: var(--color-moment); box-shadow: 0 0 0 var(--border-width-hairline) var(--color-warning-icon); }
+
+/* The weather now: the sky, the temperature, and what changes plans. */
+.weather-now { display: flex; align-items: center; gap: var(--space-4); }
+.weather-now > .icon { flex: none; width: var(--space-10); height: var(--space-10); color: var(--color-fg-default); }
+.weather-now__temp { font: var(--text-h1); font-size: var(--font-size-3xl); line-height: var(--line-height-none); font-variant-numeric: tabular-nums; }
+.weather-now__more { display: flex; flex-wrap: wrap; gap: var(--space-0-5) var(--space-3); margin-top: var(--space-1-5); font: var(--text-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.weather-now__more span { display: inline-flex; align-items: center; gap: var(--space-1); }
+.weather-now__more .icon { width: var(--icon-size-xs); height: var(--icon-size-xs); }
+.weather-now--note { font: var(--text-body-sm); color: var(--color-fg-muted); }
+.weather-now--pending { gap: var(--space-3); }
+.weather-now--pending .skeleton--avatar { width: var(--space-12); height: var(--space-12); }
+.weather-now--pending > div { display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* Five days: high, low and the sky. */
+.forecast { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); }
+.forecast li { display: flex; flex-direction: column; align-items: center; padding: var(--space-1-5) 0; text-align: center; font-variant-numeric: tabular-nums; }
+.forecast__day { font: var(--text-caption); font-weight: var(--font-weight-medium); color: var(--color-fg-muted); }
+.forecast li .icon { margin: var(--space-1) 0; }
+.forecast__hi { font: var(--text-label-strong); }
+.forecast__lo { font: var(--text-caption); color: var(--color-fg-muted); }
+.forecast--pending li { padding: 0; }
+.forecast--pending .skeleton { width: 100%; height: var(--space-16); border-radius: var(--radius-lg); }
+@media (min-width: 36rem) { .forecast { gap: var(--space-2); } }
+
+/* Add an office: the city search, its results and the chosen city. */
+.city-results { margin-top: var(--space-1-5); overflow: hidden; border: var(--border-width-hairline) solid var(--color-border-default); border-radius: var(--radius-lg); background: var(--color-bg-surface); }
+.city-results li + li { border-top: var(--border-width-hairline) solid var(--color-border-default); }
+.city-results button { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--target-comfortable); padding: var(--space-2) var(--space-3); border: 0; background: transparent; color: var(--color-fg-default); font: var(--text-body-sm); text-align: left; cursor: pointer; }
+.city-results button:hover, .city-results button[data-state="hover"] { background: var(--color-bg-subtle); }
+.city-results button .icon { flex: none; color: var(--color-fg-muted); }
+.city-results button strong { font-weight: var(--font-weight-medium); }
+.city-results button span { overflow: hidden; color: var(--color-fg-muted); text-overflow: ellipsis; white-space: nowrap; }
+.city-results__none { padding: var(--space-3); font: var(--text-body-sm); color: var(--color-fg-muted); }
+.city-chosen { display: flex; align-items: center; gap: var(--space-3); min-height: var(--control-height-lg); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); border: var(--border-width-hairline) solid var(--color-people); border-radius: var(--field-radius); background: var(--color-people-subtle); }
+.city-chosen > .icon { flex: none; color: var(--color-fg-people); }
+.city-chosen__name { flex: 1; min-width: 0; overflow: hidden; font: var(--text-body-sm); text-overflow: ellipsis; white-space: nowrap; }
+.city-chosen__name strong { font-weight: var(--font-weight-semibold); }
+.city-chosen__name span { color: var(--color-fg-muted); }
+.field__hint { font: var(--text-caption); color: var(--color-fg-muted); }
+.hours-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.hours-row .select-wrap { flex: 1 1 7rem; }
+.hours-row > span { font: var(--text-body-sm); color: var(--color-fg-muted); }
+@media (min-width: 36rem) { .dialog__panel--form { max-width: 33rem; } }
+.dialog__panel--form .dialog__body { color: var(--color-fg-default); }
+.dialog__panel--form .dialog__lead { color: var(--color-fg-muted); }
+
+/* ---------- App header on a phone: the tabs take a row of their own ----------------
+   Four tabs (Globe, Team, Offices, Moments), the mark, "Invite teammate" and the avatar
+   do not fit one row under 576px. The tabs stay in the header, on a second row as wide
+   as the screen, each an equal share of it. */
+@media (max-width: 35.99rem) {
+  .app-header:has(> .segmented) { flex-wrap: wrap; height: auto; padding-block: var(--space-2); row-gap: var(--space-2); }
+  .app-header > .segmented { order: 3; display: flex; flex: 1 0 100%; }
+  .app-header > .segmented .segmented__option { flex: 1 1 0; padding: 0 var(--space-1); }
+}
+/* A fieldset that groups fields, such as an office's opening hours, draws no box of its own. */
+fieldset.field { min-width: 0; margin: 0; padding: 0; border: 0; }
+fieldset.field > legend { padding: 0; margin-bottom: var(--space-1-5); }
