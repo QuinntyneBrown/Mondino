@@ -1,0 +1,59 @@
+@startuml
+title UML sequence behaviour — open Offices
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+
+actor "Teammate" as actor
+box "Frontend — Mondino web app" #E0F2FE
+  participant "OfficesPage" as page
+  participant "OfficesStore" as store
+  participant "HttpOfficesApi" as client
+end box
+box "Backend — Mondino API" #D1FADF
+  participant "OfficesController" as controller
+end box
+box "Backend — Mondino Application and Domain" #ECFDF3
+  participant "TeamScopeBehaviour" as scope
+  participant "GetOfficesQueryHandler" as handler
+  participant "OfficeConditionsReader" as conditions
+end box
+box "Backend — Mondino Infrastructure" #FFF4E5
+  database "Mondino database" as db
+end box
+
+actor -> page : Choose "Offices" in the header
+page -> page : Three placeholder cards; "Loading offices…" announced politely (L2-058)
+page -> store : load()
+store -> client : getOffices(teamId)
+client -> controller : GET /api/teams/{teamId}/offices
+controller -> scope : Send GetOfficesQuery
+alt no session, or not a teammate of this team
+  scope --> controller : Refused, 401 or 404 (L2-063)
+  controller --> client : ProblemDetails
+  client --> store : ApiError
+  store --> page : state Failed
+  page --> actor : "The offices didn’t load", "Try again" (L2-058)
+else a teammate of this team
+  scope -> handler : Handle
+  handler -> db : Offices with their cities, in the order added; teammates with an OfficeId
+  db --> handler : Offices, teammates
+  loop each office
+    handler -> conditions : Forecast and closures for the office's city
+    conditions --> handler : Forecast or none, closures
+    handler -> handler : OfficeDto; each teammate as name, initials and colour only (L2-058)
+  end
+  handler --> controller : OfficesDto with InOfficeCount
+  controller --> client : 200 offices
+  client --> store : Offices
+  store --> page : state Ready
+  alt no office
+    page --> actor : "No offices yet", "Add your first office" (L2-058)
+  else one or more
+    page -> page : officesSummary; an OfficeView per office from CLOCK and the viewer's settings
+    page --> actor : "3 offices · 9 teammates work from one · the rest are remote" and a card each
+  end
+end
+@enduml

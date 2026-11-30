@@ -1,0 +1,53 @@
+@startuml
+title UML sequence behaviour — find the office's city
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+
+actor "Teammate" as actor
+box "Frontend — Mondino web app" #E0F2FE
+  participant "CitySearch" as search
+  participant "AddOfficeForm" as form
+  participant "HttpOfficesApi" as client
+end box
+box "Backend — Mondino API" #D1FADF
+  participant "OfficesController" as controller
+end box
+box "Backend — Mondino Application and Domain" #ECFDF3
+  participant "TeamScopeBehaviour" as scope
+  participant "SearchOfficeCitiesQueryHandler" as handler
+  participant "ICityDirectory" as dir
+end box
+
+actor -> search : Type "Italy" in City
+search -> form : query("Italy")
+form -> form : Wait 300 ms on the clock after typing stops; cancel the previous search
+form -> client : searchCities(teamId, "Italy")
+client -> controller : POST /api/teams/{teamId}/office-city-searches
+alt over 30 searches this minute from this teammate
+  controller --> client : 429 rate_limited (L2-063)
+else
+  controller -> scope : Send SearchOfficeCitiesQuery
+  alt not a teammate of this team
+    scope --> controller : 401 or 404 (L2-063)
+  else
+    scope -> handler : Handle
+    handler -> dir : SearchAll("Italy", 5), no outside source called (L2-064)
+    dir --> handler : Bologna, Florence, Turin, Naples
+    handler --> controller : OfficeCityDto list
+    controller --> client : 200
+    client --> form : OfficeCity[]
+    alt some cities
+      form --> search : results
+      search --> actor : "Bologna" "Emilia-Romagna, Italy" ...; arrow keys and Enter (L2-062)
+    else none
+      search --> actor : "No city matches “Lisbon”. Try a nearby city.", announced politely (L2-062)
+    end
+  end
+end
+actor -> search : Choose Bologna
+search -> form : choose(Bologna)
+form --> actor : "Bologna · Emilia-Romagna, Italy", "Change", "Time zone Europe/Rome · holidays from Italy · Bologna"; Office name "Bologna" if empty
+@enduml

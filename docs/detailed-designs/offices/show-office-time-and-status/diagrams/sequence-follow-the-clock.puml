@@ -1,0 +1,41 @@
+@startuml
+title UML sequence behaviour — an office's status follows the clock
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+
+actor "Teammate" as actor
+box "Frontend — Mondino web app" #E0F2FE
+  participant "CLOCK (BrowserClock)" as clock
+  participant "OfficesPage" as page
+  participant "time/ (officeStatus)" as time
+  participant "OfficeCard" as card
+end box
+
+clock -> page : minute changes (20:30 UTC, 16:30 in Toronto)
+loop each office
+  page -> time : localTime(now, "America/Toronto"), formatTime, formatDay
+  time --> page : "16:30", "Monday 27 Oct"
+  page -> time : offsetBetween(now, Toronto, viewer's Europe/Rome)
+  time --> page : "5h behind you" (L2-059)
+  page -> time : officeStatus(09:00–17:30, closures, Toronto, now)
+  alt a holiday from its calendar on the office's date today
+    time --> page : closed-today, whatever the hour
+  else Saturday or Sunday, before 09:00 or from 17:30
+    time --> page : closed
+  else in the hour before 17:30
+    time --> page : closing-soon
+  else
+    time --> page : open
+  end
+end
+page -> card : OfficeView: time, day, offset, status, "09:00–17:30 weekdays"
+card --> actor : "16:30", "Closing soon" in words, its dot ringed (L2-041)
+clock -> page : minute changes (21:30 UTC, 17:30 in Toronto)
+page -> time : officeStatus(...)
+time --> page : closed
+page -> card : Toronto's status
+card --> actor : "Closed", with no reload and no timer of its own (L2-059)
+@enduml

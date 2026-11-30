@@ -1,0 +1,17 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title Containers — Show an office's time and whether it is open
+
+
+Person(teammate, "Teammate", "Opens Offices")
+System_Boundary(mondino, "Mondino") {
+  Container(web, "Mondino web app", "Angular", "Works out local time, offset and status each minute from one clock")
+  Container(api, "Mondino API", "ASP.NET Core", "Gives each office's time zone, opening hours and closures; never a time")
+  ContainerDb(db, "Mondino database", "PostgreSQL", "Offices, their cities and hours")
+}
+
+Rel(teammate, web, "Uses", "HTTPS")
+Rel(web, api, "Reads the team's offices", "JSON/HTTPS")
+Rel(api, db, "Reads", "EF Core")
+@enduml

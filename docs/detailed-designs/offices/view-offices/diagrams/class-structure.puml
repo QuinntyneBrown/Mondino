@@ -1,0 +1,105 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide empty members
+title Class structure — View offices
+
+
+set separator none
+package "Mondino.Domain" {
+  class Team <<entity>> {
+    +Guid Id
+    +IReadOnlyList<Office> Offices
+    +Office AddOffice(...)
+  }
+  class Office <<entity>> {
+    +Guid Id
+    +Guid TeamId
+    +string Name
+    +string StreetAddress
+    +Guid CityId
+    +int Desks
+    +OfficeHours Hours
+    +bool IsHeadquarters
+    +DateTimeOffset AddedAt
+  }
+  class City <<entity>> {
+    +string Name
+    +string? Region
+    +string CountryCode
+    +string TimeZoneId
+    +Position Position
+  }
+  class Teammate <<entity>> {
+    +Guid Id
+    +string Name
+    +string Colour
+    +Guid? OfficeId
+  }
+}
+package "Mondino.Application" {
+  class GetOfficesQuery <<record>> {
+    +Guid TeamId
+  }
+  class GetOfficesQueryHandler {
+    +Task<OfficesDto> Handle(GetOfficesQuery, CancellationToken)
+  }
+  class OfficesDto <<record>> {
+    +IReadOnlyList<OfficeDto> Offices
+    +int InOfficeCount
+  }
+  class OfficeDto <<record>> {
+    +Guid Id
+    +string Name
+    +string StreetAddress
+    +OfficeCityDto City
+    +int Desks
+    +string OpensAt
+    +string ClosesAt
+    +bool IsHeadquarters
+    +bool IsViewers
+    +IReadOnlyList<OfficeTeammateDto> Teammates
+    +OfficeForecastDto? Forecast
+    +ForecastState ForecastState
+    +IReadOnlyList<OfficeClosureDto> Closures
+  }
+  class OfficeTeammateDto <<record>> {
+    +Guid TeammateId
+    +string Name
+    +string Initials
+    +string Colour
+  }
+}
+package "mondino web app" {
+  class OfficesStore {
+    +Signal<OfficesState> state
+    +Signal<Office[]> offices
+    +retry(): void
+  }
+  class OfficesPage {
+    +Signal<OfficeView[]> views
+    +Signal<string> summary
+  }
+  class OfficeCard <<component>> {
+    +input office: OfficeView
+  }
+}
+
+Team "1" *-- "0..50" Office : holds >
+Office --> City : is in >
+Teammate ..> Office : works from >
+GetOfficesQueryHandler ..> GetOfficesQuery : handles
+GetOfficesQueryHandler ..> OfficesDto : returns
+OfficesDto "1" *-- "*" OfficeDto
+OfficeDto "1" *-- "*" OfficeTeammateDto
+OfficesPage --> OfficesStore : reads
+OfficesPage ..> OfficeCard : renders
+@enduml

@@ -1,0 +1,33 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Show an office's weather and closures
+
+
+Container(web, "Mondino web app", "Angular", "OfficeCard with WeatherNow, Forecast, the closures; OfficesStore.fill")
+System_Ext(openmeteo, "Open-Meteo", "Forecast for a position")
+System_Ext(holidays, "OpenHolidays", "Public holidays")
+Container_Boundary(api, "Mondino API") {
+  Component(ctrl, "OfficesController", "ASP.NET Core controller", "GET offices, GET one office")
+  Component(handler, "GetOfficesQueryHandler / GetOfficeQueryHandler", "MediatR handlers", "Offices with their sky and closures")
+  Component(reader, "OfficeConditionsReader", "Application service", "One forecast per city; holidays and events per office, 90 days")
+  Component(source, "IOfficeForecastSource", "Application interface", "Forecast for a position")
+  Component(cached, "CachedOfficeForecastSource", "Infrastructure decorator", "15-minute cache, 3 hours while failing, shared breaker and timeout")
+  Component(client, "OpenMeteoForecastSource", "Infrastructure HTTP client", "Rounded position only")
+  Component(mapper, "WeatherConditionMapper", "Application service", "One of eight conditions")
+  Component(hcal, "IHolidayCalendar", "Application interface", "OpenHolidays and Mondino's own")
+  Component(ecal, "IEventCalendar", "Application interface", "Local events near a position")
+}
+
+Rel(web, ctrl, "Reads", "JSON/HTTPS")
+Rel(ctrl, handler, "Sends the query")
+Rel(handler, reader, "Asks for each office's sky and closures")
+Rel(reader, source, "Once per distinct city")
+Rel(reader, hcal, "Country, region, window")
+Rel(reader, ecal, "Position, radius, window")
+Rel(cached, source, "Implements")
+Rel(cached, client, "Calls on a miss")
+Rel(client, openmeteo, "GET forecast", "JSON/HTTPS")
+Rel(client, mapper, "Maps conditions with")
+Rel(hcal, holidays, "Reads", "JSON/HTTPS")
+@enduml

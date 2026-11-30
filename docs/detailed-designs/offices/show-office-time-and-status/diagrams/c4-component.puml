@@ -1,0 +1,23 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — Show an office's time and whether it is open
+
+
+Container(api, "Mondino API", "ASP.NET Core", "OfficeDto: time zone, OpensAt, ClosesAt, Closures")
+Container_Boundary(web, "Mondino web app") {
+  Component(clock, "CLOCK", "BrowserClock, bound by TeamShell", "minute signal; rests while the tab is hidden")
+  Component(store, "OfficesStore", "Angular service", "The offices")
+  Component(page, "OfficesPage", "Angular component", "An OfficeView per office, recomputed each minute")
+  Component(time, "time/", "@mondino/domain", "localTime, formatTime, formatDay, offsetBetween, officeStatus, officeHoursLabel")
+  Component(card, "OfficeCard", "Presentation component", "Clock, day and offset, status, hours")
+  Component(status, "OfficeStatus", "Presentation component", "The status in words, a dot that repeats it")
+}
+
+Rel(store, api, "Reads offices", "JSON/HTTPS")
+Rel(page, store, "Reads")
+Rel(page, clock, "Reads minute")
+Rel(page, time, "Works out each office's time and status with")
+Rel(page, card, "Renders")
+Rel(card, status, "Renders")
+@enduml

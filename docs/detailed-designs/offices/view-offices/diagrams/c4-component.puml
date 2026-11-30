@@ -1,0 +1,33 @@
+@startuml
+!include <C4/C4_Component>
+LAYOUT_WITH_LEGEND()
+title Components — View offices
+
+
+Person(teammate, "Teammate", "Opens Offices")
+Container_Boundary(web, "Mondino web app") {
+  Component(shell, "TeamShell", "Angular component", "Header with the Offices tab; CLOCK, TeamStore, SETTINGS_STORE")
+  Component(page, "OfficesPage", "Angular component, lazy route", "Summary, Add office, a card per office, empty, loading and error")
+  Component(store, "OfficesStore", "Angular service, provided by the page", "Loading, Ready or Failed; the offices")
+  Component(card, "OfficeCard", "Presentation component", "Who and where, the office's time, its sky")
+  Component(client, "HttpOfficesApi", "OFFICES_API", "getOffices(teamId)")
+}
+Container_Boundary(api, "Mondino API") {
+  Component(ctrl, "OfficesController", "ASP.NET Core controller", "GET /api/teams/{teamId}/offices")
+  Component(scope, "TeamScopeBehaviour", "MediatR behaviour", "A teammate of this team only")
+  Component(handler, "GetOfficesQueryHandler", "MediatR handler", "Offices in the order added, with their teammates")
+  Component(conditions, "OfficeConditionsReader", "Application service", "Forecast and closures per office")
+  ComponentDb(db, "Mondino database", "PostgreSQL", "Offices, cities, teammates")
+}
+
+Rel(teammate, shell, "Chooses the Offices tab in")
+Rel(shell, page, "Loads at /offices")
+Rel(page, store, "Reads")
+Rel(page, card, "Renders one per office")
+Rel(store, client, "Calls")
+Rel(client, ctrl, "GET offices", "JSON/HTTPS")
+Rel(ctrl, scope, "Sends GetOfficesQuery through")
+Rel(scope, handler, "Passes on to")
+Rel(handler, db, "Reads", "EF Core")
+Rel(handler, conditions, "Asks for each office's sky and closures")
+@enduml

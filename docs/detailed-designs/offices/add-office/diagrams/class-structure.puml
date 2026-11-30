@@ -1,0 +1,83 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide empty members
+title Class structure — Add an office
+
+
+set separator none
+package "Mondino.Domain" {
+  class Team <<entity>> {
+    +const int MaxOffices = 50
+    +Office AddOffice(name, streetAddress, city, desks, hours, addedAt)
+  }
+  class Office <<entity>>
+  class OfficeHours <<value object>> {
+    +TimeOnly OpensAt
+    +TimeOnly ClosesAt
+  }
+  class OfficeLimitException <<exception>>
+}
+package "Mondino.Application" {
+  interface ICityDirectory {
+    +IReadOnlyList<KnownCity> SearchAll(text, max)
+    +KnownCity? Find(cityId)
+  }
+  class KnownCity <<record>>
+  class SearchOfficeCitiesQuery <<record>> {
+    +Guid TeamId
+    +string Text
+  }
+  class OfficeCityDto <<record>> {
+    +string CityId
+    +string Name
+    +string Region
+    +string CountryName
+    +string TimeZoneId
+    +string HolidayCalendar
+  }
+  class AddOfficeCommand <<record>> {
+    +Guid TeamId
+    +string CityId
+    +string? Name
+    +string StreetAddress
+    +int Desks
+    +string OpensAt
+    +string ClosesAt
+  }
+  class AddOfficeCommandHandler {
+    +Task<OfficeDto> Handle(AddOfficeCommand, CancellationToken)
+  }
+}
+package "mondino web app" {
+  class AddOfficeForm {
+    +state: Signal<'Editing'|'Adding'|'Failed'>
+    +results: Signal<OfficeCity[]>
+    +query(text): void
+    +add(form): void
+  }
+  class AddOfficeDialog <<component>>
+  class CitySearch <<component>>
+  class NewOffice <<interface>>
+}
+
+Team "1" *-- "0..50" Office
+Office *-- OfficeHours
+Team ..> OfficeLimitException : throws at 50
+AddOfficeCommandHandler ..> AddOfficeCommand : handles
+AddOfficeCommandHandler --> ICityDirectory : Find
+AddOfficeCommandHandler ..> Team : AddOffice
+ICityDirectory ..> KnownCity
+SearchOfficeCitiesQuery ..> OfficeCityDto : answered with
+AddOfficeDialog --> AddOfficeForm
+AddOfficeDialog ..> CitySearch : renders
+AddOfficeForm ..> NewOffice : sends
+@enduml

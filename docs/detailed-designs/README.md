@@ -46,8 +46,12 @@ python .claude/skills/writing-software-design-documents/scripts/render_puml.py d
 | | [survive-source-failure](platform/survive-source-failure/) | L2-049, L2-050 |
 | | [observe-without-exposing](platform/observe-without-exposing/) | L2-051 |
 | | [keep-team-data](platform/keep-team-data/) | L2-057 |
+| [offices](offices/) | [view-offices](offices/view-offices/) | L2-058, L2-065 |
+| | [show-office-time-and-status](offices/show-office-time-and-status/) | L2-059 |
+| | [show-office-weather-and-closures](offices/show-office-weather-and-closures/) | L2-060, L2-061, L2-064 |
+| | [add-office](offices/add-office/) | L2-062, L2-063 |
 
-Every L2 requirement, L2-001 to L2-057, is realised by exactly one feature.
+Every L2 requirement, L2-001 to L2-065, is realised by exactly one feature.
 
 ## The system in brief
 
@@ -64,8 +68,8 @@ Every L2 requirement, L2-001 to L2-057, is realised by exactly one feature.
 - **Outside sources** are the postal code source, Open-Meteo for the weather, the holiday,
   race and event calendars, and the email source that delivers sign-in links.
 - **The screens** are Join (`/join/{inviteToken}`), Sign In (`/sign-in`), Create Team (`/new`),
-  Globe (`/globe`), Team (`/team`), Moments (`/moments`), Profile & Settings (`/profile`) and
-  Left Team (`/left`), with the pages that say one thing.
+  Globe (`/globe`), Team (`/team`), Offices (`/offices`), Moments (`/moments`), Profile &
+  Settings (`/profile`) and Left Team (`/left`), with the pages that say one thing.
 
 ## Contracts the features share
 
@@ -139,6 +143,18 @@ Every L2 requirement, L2-001 to L2-057, is realised by exactly one feature.
   `TeamCreationController`. Each is marked as open and carries a policy of
   `RateLimitPolicies` (`protect-team-data`), but for making a team (`POST /api/teams`), the one
   open request with no rate limit (ADR 0016).
+- Offices (`offices/`, ADR <TO SUPPLY>) are the team's own. `GET /api/teams/{teamId}/offices`
+  answers an `OfficesDto`: the offices in the order added, each an `OfficeDto` (name, street
+  address, city with its time zone, desks, `OpensAt` and `ClosesAt`, `IsHeadquarters`,
+  `IsViewers`, its teammates as `OfficeTeammateDto` with name, initials and colour only, its
+  `Forecast` and `ForecastState` (`Available`, `Unavailable`, `Pending`) and its `Closures`), and
+  `InOfficeCount`. `GET .../offices/{officeId}` answers one; `POST .../offices` adds one (201,
+  any teammate, at most 50 a team, `office_limit_reached`); `POST .../office-city-searches`
+  answers at most five cities from `ICityDirectory.SearchAll`, 30 a minute per teammate. An
+  office's forecast comes from `IOfficeForecastSource` for its city's rounded position and its
+  closures from the holiday and event calendars; its street address never leaves the API. The
+  browser works out an office's time and status (`officeStatus`, `domain`'s `time/`) from
+  `CLOCK`, and `TeamShell`'s header holds four tabs: Globe, Team, Offices, Moments.
 - `GET /api/teams/{teamId}/moments` answers a list of `MomentDto` (`Moment` in `@mondino/api`),
   one for each teammate a moment belongs to, in date order: its `kind` (`holiday`, `formula-1`,
   `local-event`, `sport`), `title` (at most 80 characters), `date` (`2025-11-01`, local to its
@@ -240,3 +256,9 @@ The designs mark these as `<TO SUPPLY>`:
   are shown; no mock draws them.
 - Numbers the requirements do not give: the globe's turning rate, the rate limit on a
   teammate's own postal code lookup. (The breaker's threshold and pause are settings, ADR 0026.)
+- Offices (`offices/`): how a teammate says which office they work from (`Teammate.OfficeId`
+  has no setter yet), how an office becomes the HQ, how an office is changed or removed, and
+  what an office shows when a teammate who works there leaves; what "Add an office" shows when
+  the city search is down or the team holds 50 offices; whether `IHolidayCalendar` gains a
+  region for a city's own holidays; and the ADR for an office's forecast (whether one Open-Meteo
+  request serves pins and offices). Nothing for these is built before its design exists.

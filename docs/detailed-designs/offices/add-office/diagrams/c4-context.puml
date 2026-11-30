@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Add an office
+
+
+Person(teammate, "Teammate", "Any teammate of the team; Mondino has no roles")
+System(mondino, "Mondino", "Finds the office's city among the cities it holds, checks and stores the office")
+
+Rel(teammate, mondino, "Adds an office in")
+@enduml

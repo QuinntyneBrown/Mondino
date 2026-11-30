@@ -118,6 +118,11 @@ holds its own.
   `WeatherState` is `Unavailable`; `WeatherState` is `NotShared` where the teammate does not
   share their weather and `Available` otherwise, so the browser can tell the two apart. The
   response succeeds in every case.
+- **`GetOfficesQueryHandler`** gives every office its time zone, hours and closures whatever
+  the weather source does. Where `IOfficeForecastSource` gives none, `Forecast` is `null` and
+  `ForecastState` is `Unavailable`, and the office's card still shows its time and status
+  (`offices/show-office-weather-and-closures`). Its forecast shares the weather source's
+  breaker and timeout.
 - **`GetMomentsQueryHandler`** returns the moments `MomentFinder` finds for each city, from
   every calendar at once; a calendar that fails gives its last cached moments or none, and the
   other kinds are still given.
@@ -140,6 +145,7 @@ holds its own.
   | Join | "Opening your invite link…" |
   | Globe | "Loading your team…" |
   | Team | "Loading team…" |
+  | Offices | "Loading offices…" |
   | Moments | "Loading moments…" |
   | Profile & Settings | "Loading your pin and settings…" |
 
@@ -155,6 +161,7 @@ holds its own.
   | Join | "We couldn’t open this invite" | "Mondino didn’t answer. Check your connection and try the link again — it hasn’t been used up." |
   | Globe | "The globe didn’t load" | "We couldn’t reach Mondino to fetch your team. Check your connection — nothing you set has been lost." |
   | Team | "The team didn’t load" | "We couldn’t reach Mondino. Check your connection and try again." |
+  | Offices | "The offices didn’t load" | "We couldn’t reach Mondino. Check your connection and try again." |
   | Moments | "Moments didn’t load" | "We couldn’t fetch holidays and events for your team. Check your connection and try again." |
   | Profile & Settings | "Your settings didn’t load" | "We couldn’t reach Mondino. Your pin is unchanged — try again in a moment." |
 

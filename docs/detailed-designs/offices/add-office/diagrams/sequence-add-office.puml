@@ -1,0 +1,67 @@
+@startuml
+title UML sequence behaviour — add the office
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+
+actor "Teammate" as actor
+box "Frontend — Mondino web app" #E0F2FE
+  participant "AddOfficeDialog" as dialog
+  participant "AddOfficeForm" as form
+  participant "HttpOfficesApi" as client
+  participant "OfficesStore" as store
+  participant "Toaster" as toaster
+end box
+box "Backend — Mondino API" #D1FADF
+  participant "OfficesController" as controller
+end box
+box "Backend — Mondino Application and Domain" #ECFDF3
+  participant "AddOfficeCommandHandler" as handler
+  participant "ICityDirectory" as dir
+  participant "Team" as team
+end box
+box "Backend — Mondino Infrastructure" #FFF4E5
+  database "Mondino database" as db
+end box
+
+actor -> dialog : "Add office"
+dialog -> dialog : checkNewOffice(form)
+alt no city, no street address
+  dialog --> actor : "Two things are missing", an error under each field, focus on the summary; nothing sent (L2-062)
+else complete
+  dialog -> form : add(form)
+  form --> dialog : state Adding: "Adding office…", fields and Cancel disabled, cannot close
+  form -> client : addOffice(teamId, NewOffice)
+  client -> controller : POST /api/teams/{teamId}/offices
+  controller -> handler : Send AddOfficeCommand, through TeamScopeBehaviour (L2-063)
+  handler -> handler : Trim, remove control characters; name the office after its city if empty
+  handler -> dir : Find(cityId)
+  alt unknown city
+    handler --> controller : 400 office_city_unknown
+  else known
+    handler -> team : AddOffice(name, address, city, desks, OfficeHours)
+    alt a field out of range, or closing not after opening
+      team --> handler : refused: 400 validation_failed (L2-063)
+    else 50 offices already
+      team --> handler : OfficeLimitException: 409 office_limit_reached (L2-063)
+    else
+      team --> handler : Office
+      handler -> db : Save
+      handler --> controller : OfficeDto, ForecastState Pending
+    end
+  end
+  alt 201
+    controller --> client : 201 OfficeDto
+    client --> form : Office
+    form -> store : added(office): card at the end, "4 offices", fill(officeId)
+    form -> toaster : "Bologna added. Its forecast arrives in a moment." (4 s, paused while pointed at)
+    form --> dialog : close; focus back on "Add office" (L2-062)
+  else refused or unreachable
+    controller --> client : ProblemDetails, or no answer
+    client --> form : ApiError
+    form --> dialog : state Failed: everything typed kept; "We couldn’t add Bologna. Nothing was saved — try again."; "Try again" (L2-062)
+  end
+end
+@enduml

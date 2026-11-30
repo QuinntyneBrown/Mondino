@@ -1,0 +1,78 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide empty members
+title Class structure — Show an office's time and whether it is open
+
+
+set separator none
+package "Mondino.Domain" {
+  class OfficeHours <<value object>> {
+    +TimeOnly OpensAt
+    +TimeOnly ClosesAt
+  }
+}
+package "@mondino/api" {
+  class Office <<interface>> {
+    +timeZoneId: string
+    +opensAt: string
+    +closesAt: string
+    +closures: OfficeClosure[]
+  }
+  interface Clock {
+    +now(): number
+    +minute: Signal<number>
+  }
+}
+package "@mondino/domain time/" {
+  enum OfficeStatus {
+    open
+    closing-soon
+    closed
+    closed-today
+  }
+  class officeStatus <<function>> {
+    +officeStatus(hours, closures, timeZoneId, now): OfficeStatus
+  }
+  class officeHoursLabel <<function>> {
+    +officeHoursLabel(hours, format): string
+  }
+  class localTime <<function>> {
+    +localTime(now, timeZoneId): LocalTime
+    +formatTime(time, format): string
+    +formatDay(time): string
+  }
+  class offsetBetween <<function>> {
+    +offsetBetween(now, timeZoneId, viewerTimeZoneId): Offset
+    +formatOffset(offset, form): string
+  }
+}
+package "@mondino/components" {
+  class OfficeStatusComponent <<component>> {
+    +input status: OfficeStatus
+  }
+}
+package "mondino" {
+  class OfficesPage {
+    +views: Signal<OfficeView[]>
+  }
+}
+
+OfficesPage --> Clock : reads minute
+OfficesPage ..> officeStatus
+OfficesPage ..> officeHoursLabel
+OfficesPage ..> localTime
+OfficesPage ..> offsetBetween
+officeStatus ..> OfficeStatus : returns
+officeStatus ..> Office : reads hours and closures
+OfficeStatusComponent ..> OfficeStatus : names
+Office ..> OfficeHours : carries as text
+@enduml

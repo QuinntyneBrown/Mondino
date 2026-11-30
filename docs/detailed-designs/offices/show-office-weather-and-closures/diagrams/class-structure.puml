@@ -1,0 +1,95 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName Arial
+skinparam ArrowColor #344054
+skinparam class {
+  BorderColor #344054
+  FontColor #101828
+  BackgroundColor #F9FAFB
+}
+hide empty members
+title Class structure — Show an office's weather and closures
+
+
+set separator none
+package "Mondino.Domain" {
+  class OfficeForecast <<value object>> {
+    +Weather Now
+    +double FeelsLikeC
+    +double WindKmh
+    +int HumidityPercent
+    +TimeOnly Sunrise
+    +TimeOnly Sunset
+    +IReadOnlyList<ForecastDay> Days
+  }
+  class ForecastDay <<value object>> {
+    +DateOnly Date
+    +WeatherCondition Condition
+    +double HighC
+    +double LowC
+  }
+  class CalendarEntry <<value object>> {
+    +MomentKind Kind
+    +string Title
+    +string Detail
+    +DateOnly Date
+  }
+}
+package "Mondino.Application" {
+  interface IOfficeForecastSource {
+    +Task<OfficeForecast?> GetForecastAsync(Position, CancellationToken)
+  }
+  interface IHolidayCalendar {
+    +HolidaysInAsync(countryCode, first, last, ct)
+  }
+  interface IEventCalendar {
+    +EventsNearAsync(position, radiusKm, first, last, ct)
+  }
+  class OfficeConditionsReader {
+    +Task<IReadOnlyDictionary<Guid, OfficeConditions>> ReadAsync(IReadOnlyList<Office>, CancellationToken)
+  }
+  class OfficeForecastDto <<record>> {
+    +WeatherDto Now
+    +double FeelsLikeC
+    +double WindKmh
+    +int HumidityPercent
+    +string Sunrise
+    +string Sunset
+    +IReadOnlyList<ForecastDayDto> Days
+  }
+  enum ForecastState {
+    Available
+    Unavailable
+    Pending
+  }
+  class OfficeClosureDto <<record>> {
+    +string Kind
+    +string Title
+    +string Detail
+    +string Date
+  }
+}
+package "Mondino.Infrastructure" {
+  class CachedOfficeForecastSource
+  class OpenMeteoForecastSource
+}
+package "@mondino/components" {
+  class WeatherNow <<component>>
+  class Forecast <<component>>
+}
+
+OfficeForecast "1" *-- "5" ForecastDay
+CachedOfficeForecastSource ..|> IOfficeForecastSource
+OpenMeteoForecastSource ..|> IOfficeForecastSource
+CachedOfficeForecastSource --> OpenMeteoForecastSource : decorates
+OfficeConditionsReader --> IOfficeForecastSource
+OfficeConditionsReader --> IHolidayCalendar
+OfficeConditionsReader --> IEventCalendar
+OfficeConditionsReader ..> OfficeForecastDto : builds
+OfficeConditionsReader ..> OfficeClosureDto : builds from CalendarEntry
+OfficeConditionsReader ..> ForecastState
+WeatherNow ..> OfficeForecastDto : renders now
+Forecast ..> OfficeForecastDto : renders days
+@enduml

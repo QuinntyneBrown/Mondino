@@ -1,0 +1,11 @@
+@startuml
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title System Context — Show an office's time and whether it is open
+
+
+Person(teammate, "Teammate", "Wants to know what time it is at an office and whether it is open")
+System(mondino, "Mondino", "Works out each office's local time, offset and status from its time zone, hours and holidays")
+
+Rel(teammate, mondino, "Reads each office's time and status in")
+@enduml

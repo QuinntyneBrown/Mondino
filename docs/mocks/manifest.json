@@ -212,6 +212,30 @@
       ]
     },
     {
+      "id": "offices",
+      "kind": "page",
+      "title": "Offices",
+      "route": "/offices",
+      "requirements": [
+        "L2-038",
+        "L2-049",
+        "L2-058",
+        "L2-059",
+        "L2-060",
+        "L2-061",
+        "L2-065"
+      ],
+      "states": [
+        "default",
+        "closures-open",
+        "after-hours",
+        "weather-unavailable",
+        "loading",
+        "empty",
+        "error"
+      ]
+    },
+    {
       "id": "moments",
       "kind": "page",
       "title": "Moments",
@@ -379,6 +403,26 @@
       }
     },
     {
+      "id": "add-office",
+      "kind": "dialog",
+      "title": "Add an office",
+      "opens_from": "offices",
+      "requirements": [
+        "L2-062",
+        "L2-063",
+        "L2-065"
+      ],
+      "states": [
+        "default",
+        "choosing-city",
+        "no-match",
+        "city-chosen",
+        "invalid",
+        "busy",
+        "failed"
+      ]
+    },
+    {
       "id": "settings-bar",
       "kind": "notification",
       "title": "Save bar",
@@ -429,6 +473,24 @@
         "info": "A refresh that works is quiet: the screen simply updates.",
         "success": "When refreshing works again the banner goes; nothing is announced.",
         "danger": "Nothing has failed for the teammate: the screen keeps its last data and its clocks keep ticking."
+      }
+    },
+    {
+      "id": "office-added",
+      "kind": "notification",
+      "title": "Office added toast",
+      "opens_from": "offices",
+      "requirements": [
+        "L2-060",
+        "L2-062"
+      ],
+      "states": [
+        "success"
+      ],
+      "not_applicable": {
+        "info": "Adding an office says one thing, that it was added.",
+        "warning": "A weather that has not arrived yet is drawn on the office's card, not in a toast.",
+        "danger": "An office that could not be added is said in the dialog, add-office/failed, which keeps what was typed."
       }
     }
   ]
