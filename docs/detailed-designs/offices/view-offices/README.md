@@ -34,7 +34,11 @@ postal code, no email and no position.
 
 How a teammate says which office they work from, how an office becomes the HQ, and how an office
 is changed or removed are not designed yet (L2-058). The backend gives "Your office", "HQ" and an
-office's teammates; nothing in the web app sets them.
+office's teammates; nothing in the web app sets them. Until those designs exist, the seed and the
+tests set who works where, and the product does not (ADR 0032).
+
+An open Offices screen stays true as the other teammate screens do: its store reads the offices
+again every 15 minutes on the shell's clock while the tab is visible (ADR 0025, ADR 0032).
 
 ## Description
 
@@ -46,8 +50,11 @@ office's teammates; nothing in the web app sets them.
   source (L2-064).
 - **`Team`** — gains `Offices`, kept in the order they were added, and `AddOffice`
   (`offices/add-office`).
-- **`Teammate`** — gains `OfficeId`, null for a teammate who works from no office. Nothing sets it
-  until its design exists: <TO SUPPLY> how a teammate chooses their office.
+- **`Teammate`** — gains `OfficeId`, null for a teammate who works from no office, with a private
+  setter and no method that sets it: how a teammate chooses their office is not designed yet
+  (L2-058). `NorthwindSeed` and the backend's acceptance tests set it through EF Core's change
+  tracker (`database.Teammates.Entry(teammate).Property(t => t.OfficeId).CurrentValue`), as data
+  a future design would set (ADR 0032).
 
 ### Backend — `Mondino.Application`
 
@@ -64,6 +71,14 @@ office's teammates; nothing in the web app sets them.
   `Teammates`, `Forecast`, `ForecastState` and `Closures`.
 - **`OfficeTeammateDto`** — `TeammateId`, `Name`, `Initials` and `Colour`. It is the whole of
   what an office's card holds about a teammate (L2-058).
+
+### Backend — `Mondino.Infrastructure`
+
+- **`NorthwindSeed`** — adds Toronto and Rome to its cities, the cast's three offices in the order
+  Toronto (the HQ), Milan and Rome, and the seven teammates who work from them (Ethan Clarke, Maya
+  Singh, Olivia Tremblay and Daniel Okoro in Toronto; Giulia Romano in Milan; Marco Conti and
+  Chiara De Luca in Rome), and sets the `OfficeId` of each, with Luca Ferri's in Milan. It adds
+  only what is missing (ADR 0032).
 
 ### Backend — `Mondino.Api`
 
@@ -89,7 +104,8 @@ office's teammates; nothing in the web app sets them.
 - **`OfficeCard`** (`mo-office-card`, block `office`) — one card. It takes `office`, the
   `OfficeView` built by the page, and lays out its three columns; under 992 px they stack. Its
   avatars are links named for the teammate, each a 44 × 44 px target, the avatars overlapping
-  by `--space-1`. It renders `OfficeStatus`, `WeatherNow`, `Forecast` and the closures'
+  by `--space-1`; `AvatarGroup` is decorative and hidden from assistive technology, so the card
+  draws its own avatar links. It renders `OfficeStatus`, `WeatherNow`, `Forecast` and the closures'
   `details` element, and injects nothing.
 - **`EmptyState`** — reused for "Add the places your team works from", left-aligned.
 - **`Skeleton`** — reused for the three placeholder cards.
@@ -100,10 +116,14 @@ office's teammates; nothing in the web app sets them.
   at `offices`. It reads `OfficesStore`, builds an `OfficeView` for each office from the shared
   `CLOCK`, the viewer's settings (`SETTINGS_STORE`) and the viewer's pin (`TeamStore`), and
   renders the heading, the summary, "Add office" and one `OfficeCard` each. An avatar's link is
-  `/globe?teammate={teammateId}`.
+  `/globe?teammate={teammateId}`; the Globe selects that teammate's pin, and takes an id that is
+  no pin of the team out of the address (ADR 0032).
 - **`OfficesStore`** — provided by `OfficesPage`, so its state goes when the teammate leaves the
   screen. Its `state` is `Loading`, `Ready` or `Failed`; `offices` is the list. `retry()` reads
-  again; an open read is cancelled when the page is destroyed.
+  again; an open read is cancelled when the page is destroyed. An effect on the shell's
+  `CLOCK.minute` refreshes the offices when 15 minutes or more have passed since the last good
+  read and none is pending, as `TeamStore` does; a failed refresh keeps what the screen shows,
+  shows no banner, and is tried again at the next minute (ADR 0025, ADR 0032).
 - **`TeamShell`** — gains the "Offices" tab in the header's `[nav]` slot, between Team and
   Moments (`platform/adapt-to-every-width`).
 - **`app.routes.ts`** — `offices` joins the shell's children with the title "Offices · Mondino",
@@ -111,6 +131,14 @@ office's teammates; nothing in the web app sets them.
 
 The number of offices is bounded (50, `offices/add-office`), so the screen holds every card and
 needs no window.
+
+### End to end — `frontend/e2e/fixtures/`
+
+- **`offices.ts`** — new: answers `GET /api/teams/{teamId}/offices` and `GET .../offices/{officeId}`
+  with the cast's offices (Toronto, Milan and Rome, `docs/mocks/README.md`), their nine teammates
+  by id, name, initials and colour only, Sofia's and Luca's ids those of `pins.ts`, and the
+  states the specs set (none, failing, a forecast unavailable or pending). `pins.ts` keeps the
+  thirteen, so the other screens' specs are unchanged (ADR 0032).
 
 ## Requirements
 

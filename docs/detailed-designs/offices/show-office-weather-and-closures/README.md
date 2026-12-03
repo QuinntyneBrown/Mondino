@@ -38,7 +38,15 @@ status, and says the weather or forecast is unavailable.
   `HumidityPercent`, `Sunrise` and `Sunset` (`TimeOnly`, the city's own time), and `Days`, five
   `ForecastDay` (`Date`, `Condition`, `HighC`, `LowC`).
 - **`CalendarEntry`** and **`MomentKind`** — existing; a closure is an entry of kind `Holiday`, a
-  local event of kind `LocalEvent`.
+  local event of kind `LocalEvent`. An entry gains `CityId`, the directory id of the one city
+  whose own holiday it is (Milan's Sant’Ambrogio), null for any other.
+- **`CalendarEntry.ClosesOffice(city)`** — new: the holidays that close an office in the city,
+  those that `BelongsTo` it (its country's, and its region's) and those whose `CityId` is the
+  city's `DirectoryId`. `BelongsTo` leaves out an entry with a `CityId`, so a teammate's moments
+  do not change (ADR 0032).
+- **`CityWeather`** — value object: `Now` (`Weather`) and `Forecast` (`OfficeForecast`, or null
+  when the source gave no daily part). One answer of the weather source for a city, which a pin
+  and an office share (ADR 0032).
 
 ### Backend — `Mondino.Application`
 
@@ -48,11 +56,15 @@ status, and says the weather or forecast is unavailable.
 - **`OfficeConditionsReader`** — service used by `GetOfficesQueryHandler` and
   `GetOfficeQueryHandler`. For each distinct office city it asks `IOfficeForecastSource` once, by
   `WeatherPlaces.Of(latitude, longitude)`, in parallel; for each office it asks
-  `IHolidayCalendar` for the holidays of the city's country and region and `IEventCalendar` for
-  the local events near the city, from today in the office's place to 90 days ahead. It drops
-  any entry before today, orders them by date, and maps each to an `OfficeClosureDto`.
-  <TO SUPPLY> whether `IHolidayCalendar` gains a region (Milan's Sant’Ambrogio is Milan's alone)
-  or Mondino's own calendar holds a city's own holidays.
+  `IHolidayCalendar` for the holidays of the city's country (`HolidaysInAsync(countryCode,
+  first, last)`, unchanged) and `IEventCalendar` for the local events near the city, from today
+  in the office's place to 90 days ahead. It keeps the holidays that `ClosesOffice(city)` and the
+  local events that `BelongsTo(city)`, drops any entry before today, orders them by date, and
+  maps each to an `OfficeClosureDto`. A city's own holidays (Milan's Sant’Ambrogio is Milan's
+  alone) are held in Mondino's own calendar with the city's id, so the holiday calendar is told
+  a country and the years of the window, the region is matched in Mondino, and no outside source
+  learns the city (ADR 0032). A failing calendar gives nothing, and the read goes on, as
+  `MomentFinder` does.
 - **`OfficeForecastDto`** — `Now` (`WeatherDto`), `FeelsLikeC`, `WindKmh`, `HumidityPercent`,
   `Sunrise` and `Sunset` (`"07:52"`), and `Days` (`Date`, `Condition` as the web app's word,
   `HighC`, `LowC`). Temperatures travel in °C only.
@@ -65,22 +77,26 @@ status, and says the weather or forecast is unavailable.
 
 ### Backend — `Mondino.Infrastructure`
 
-- **`OpenMeteoForecastSource`** — typed `HttpClient` implementing `IOfficeForecastSource`. It
-  asks Open-Meteo for the current temperature, apparent temperature, wind speed, relative
-  humidity and weather code, and the daily maximum, minimum, weather code, sunrise and sunset
-  for five days, in the city's time zone. It maps each weather code with
-  `WeatherConditionMapper` (`weather/show-weather`). It sends the rounded position and nothing
-  else (ADR 0015).
-- **`CachedOfficeForecastSource`** — decorator: the answer is fresh for 15 minutes, keyed by the
-  rounded position; while the source fails an answer up to 3 hours old is given. It shares the
-  weather source's breaker and its 5-second timeout (ADR 0026), so offices and pins stop calling
-  a failing source together.
+- **`OpenMeteoWeatherSource`** — the existing client (`weather-source`), now asking in one
+  request for the current temperature, apparent temperature, weather code, wind speed and
+  relative humidity, and the daily maximum, minimum, weather code, sunrise and sunset for five
+  days, with `timezone=auto` so the dates and times are the city's own. It answers a
+  `CityWeather`, mapping each weather code with `WeatherConditionMapper`
+  (`weather/show-weather`). It sends the rounded position and nothing else (ADR 0015, ADR 0032).
+- **`CachedWeatherSource`** — the existing decorator, now implementing both `IWeatherSource` (it
+  gives `CityWeather.Now`) and `IOfficeForecastSource` (it gives `CityWeather.Forecast`), one
+  instance registered for both. One entry per rounded position: fresh for 15 minutes, and while
+  the source fails an answer up to 3 hours old is given. One `SourceBreaker` and the 5-second
+  timeout (ADR 0026) cover both, so a pin and an office in one city make one call, and stop
+  calling a failing source together; telemetry records it once, as `weather` (ADR 0031).
+- **`calendar.json`** — Mondino's own calendar gains the optional `cityId` on a holiday, and
+  Milan's Sant’Ambrogio (7 December) with Milan's (ADR 0032).
 - **The holiday and event calendars** — the existing implementations of `IHolidayCalendar`
   (OpenHolidays and Mondino's own) and `IEventCalendar` (ADR 0019), with their caches and
   breakers. A failing calendar gives its last cached entries, and never fails the read.
 
-Whether one Open-Meteo request serves both a pin's current weather and an office's forecast is
-an ADR still to write: <TO SUPPLY> ADR number.
+One Open-Meteo request serves both a pin's current weather and an office's forecast, cached once
+by the rounded position (ADR 0032).
 
 ### Frontend — `@mondino/api`
 
@@ -89,10 +105,14 @@ an ADR still to write: <TO SUPPLY> ADR number.
 
 ### Frontend — `@mondino/domain`
 
-- **`formatTemperature`** and **`weatherLabel`** (`weather/`) — reused; the unit is the viewer's.
+- **`formatTemperature`**, **`weatherWord`** and **`isNightSky`** (`weather/`) — reused; the unit
+  is the viewer's, and the night form of the icon follows the office's local hour.
 - **`formatWind(kmh, unit)`** — "24 km/h", or "15 mph" when the viewer's unit is °F.
-- **`nextClosure(closures, timeZoneId, now)`** and **`whenLabel`** (`moments/`) — the next closure
-  and "Today", "Tomorrow", "In 5 days" or "23 Nov", with "today" in the office's place.
+- **`nextClosure(closures, timeZoneId, now)`** (`moments/`) — new: the first closure from today
+  in the office's place, or null.
+- **`daysUntil(date, timeZoneId, now)`** and **`whenLabel(date, daysAhead)`** (`moments/`) —
+  reused: "Today", "Tomorrow", "In 5 days" or "23 Nov", with "today" in the office's place;
+  **`KIND_NAMES`** says the kind in words.
 
 ### Frontend — `@mondino/components`
 
@@ -113,8 +133,10 @@ an ADR still to write: <TO SUPPLY> ADR number.
 ### Frontend — `mondino`
 
 - **`OfficesStore.fill(officeId)`** — reads one office with `getOffice` and puts its forecast in
-  place, without a reload. It is called after an office is added (`offices/add-office`); a read
-  that fails leaves the placeholders, and the next refresh fills them.
+  place, without a reload. It is called at once after an office is added (`offices/add-office`),
+  whose answer carries `Pending`; `GET .../offices/{officeId}` asks the weather source and answers
+  `Available` or `Unavailable`. A read that fails leaves the placeholders, and the next refresh,
+  within 15 minutes on the shell's clock, fills them (ADR 0032).
 
 ## Requirements
 
@@ -146,8 +168,9 @@ closures from the API.
 ### Components
 
 `OfficeConditionsReader` asks `IOfficeForecastSource` once per city and the two calendars per
-office. `CachedOfficeForecastSource` decorates `OpenMeteoForecastSource`, which maps conditions
-with `WeatherConditionMapper`.
+office. `CachedWeatherSource` implements it and `IWeatherSource`, and decorates
+`OpenMeteoWeatherSource`, which asks for the weather now and five days ahead in one request and
+maps conditions with `WeatherConditionMapper`.
 
 ![C4 component view for an office's weather and closures](diagrams/c4-component.png)
 
@@ -155,14 +178,16 @@ with `WeatherConditionMapper`.
 
 `OfficeConditionsReader` depends on `IOfficeForecastSource`, `IHolidayCalendar` and
 `IEventCalendar`, and produces an `OfficeForecastDto` and a list of `OfficeClosureDto` for each
-`OfficeDto`, with a `ForecastState`.
+`OfficeDto`, with a `ForecastState`. `CachedWeatherSource` gives a pin its `Weather` and an
+office its `OfficeForecast` from one `CityWeather` per city; `CalendarEntry.ClosesOffice` keeps a
+city's own holidays for its offices alone.
 
 ![Class diagram for an office's weather and closures](diagrams/class-structure.png)
 
 ### Behaviour — read an office's weather and closures
 
-One forecast call per distinct city, from the cache when it is fresh (L2-060); the source is
-given the rounded position only (L2-064). The calendars give the office's closures and events
+One forecast call per distinct city, from the cache when it is fresh, and the same entry serves a
+pin in that city (L2-060); the source is given the rounded position only (L2-064). The calendars give the office's closures and events
 for 90 days (L2-061). A failing source gives `Unavailable`, or its last cached entries, and the
 read still succeeds.
 

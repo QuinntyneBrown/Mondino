@@ -143,16 +143,23 @@ Every L2 requirement, L2-001 to L2-065, is realised by exactly one feature.
   `TeamCreationController`. Each is marked as open and carries a policy of
   `RateLimitPolicies` (`protect-team-data`), but for making a team (`POST /api/teams`), the one
   open request with no rate limit (ADR 0016).
-- Offices (`offices/`, ADR <TO SUPPLY>) are the team's own. `GET /api/teams/{teamId}/offices`
+- Offices (`offices/`, ADR 0032) are the team's own. `GET /api/teams/{teamId}/offices`
   answers an `OfficesDto`: the offices in the order added, each an `OfficeDto` (name, street
   address, city with its time zone, desks, `OpensAt` and `ClosesAt`, `IsHeadquarters`,
   `IsViewers`, its teammates as `OfficeTeammateDto` with name, initials and colour only, its
   `Forecast` and `ForecastState` (`Available`, `Unavailable`, `Pending`) and its `Closures`), and
   `InOfficeCount`. `GET .../offices/{officeId}` answers one; `POST .../offices` adds one (201,
   any teammate, at most 50 a team, `office_limit_reached`); `POST .../office-city-searches`
-  answers at most five cities from `ICityDirectory.SearchAll`, 30 a minute per teammate. An
-  office's forecast comes from `IOfficeForecastSource` for its city's rounded position and its
-  closures from the holiday and event calendars; its street address never leaves the API. The
+  answers at most five cities from `ICityDirectory.SearchAll`, the bundled directory of the
+  thirteen supported countries, so no outside source is called, 30 a minute per teammate. An
+  office's forecast comes from `IOfficeForecastSource` for its city's rounded position, which
+  `CachedWeatherSource` implements beside `IWeatherSource`: one Open-Meteo request and one cache
+  entry per city serve a pin and an office. Its closures come from the holiday and event
+  calendars, and a city's own holidays (Milan's Sant’Ambrogio) from Mondino's own calendar,
+  which `CalendarEntry.ClosesOffice` keeps for offices alone, so a teammate's moments do not
+  change. Its street address never leaves the API. Nothing in the product sets
+  `Teammate.OfficeId`; `NorthwindSeed` and the tests do. `OfficesStore` refreshes on the shell's
+  `CLOCK.minute` every 15 minutes and fills an office just added at once. The
   browser works out an office's time and status (`officeStatus`, `domain`'s `time/`) from
   `CLOCK`, and `TeamShell`'s header holds four tabs: Globe, Team, Offices, Moments.
 - `GET /api/teams/{teamId}/moments` answers a list of `MomentDto` (`Moment` in `@mondino/api`),
@@ -258,7 +265,7 @@ The designs mark these as `<TO SUPPLY>`:
   teammate's own postal code lookup. (The breaker's threshold and pause are settings, ADR 0026.)
 - Offices (`offices/`): how a teammate says which office they work from (`Teammate.OfficeId`
   has no setter yet), how an office becomes the HQ, how an office is changed or removed, and
-  what an office shows when a teammate who works there leaves; what "Add an office" shows when
-  the city search is down or the team holds 50 offices; whether `IHolidayCalendar` gains a
-  region for a city's own holidays; and the ADR for an office's forecast (whether one Open-Meteo
-  request serves pins and offices). Nothing for these is built before its design exists.
+  what an office shows when a teammate who works there leaves; and what "Add an office" shows
+  when the city search is down or the team holds 50 offices. Nothing for these is built before
+  its design exists. (Where an office's city, its own holidays and its forecast come from, who
+  works where in the seed, and the screen's refresh are decided by ADR 0032.)

@@ -55,8 +55,10 @@ is not designed yet (L2-062).
 
 - **`ICityDirectory.SearchAll(text, max)`** — new on the existing interface: the cities of every
   supported country whose name, region or country name starts with the text, accents and case
-  ignored, largest first, at most `max`. The directory is held by Mondino itself, so the search
-  calls no outside source.
+  ignored, largest first, at most `max`. The directory is held by Mondino itself
+  (`BundledCityDirectory`), so the search calls no outside source and needs no timeout, cache or
+  breaker. An office can be in any of the thirteen supported countries (ADR 0006) and no other:
+  "Lisbon" matches nothing (ADR 0032).
 - **`SearchOfficeCitiesQuery`** and its handler — `TeamId` and `Text` (at most 60 characters);
   answers at most five `OfficeCityDto`: `CityId`, `Name`, `Region`, `CountryName`, `TimeZoneId`
   and `HolidayCalendar` ("Italy · Bologna"). `TeamScopeBehaviour` refuses anyone who is not a
@@ -99,11 +101,13 @@ is not designed yet (L2-062).
 
 ### Frontend — `@mondino/components`
 
-- **`CitySearch`** (`mo-city-search`) — the City field: a search input with an icon, its list of
-  cities (a listbox moved through with the arrow keys and chosen with Enter, by click or by touch),
-  the no-match message in a live region, and once chosen the `city-chosen` block with "Change". It
-  takes `results`, `chosen`, `state` and `error`, and emits `query` and `choose`; it injects
-  nothing.
+- **`CitySearch`** (`mo-city-search`, block `city-search`) — the City field: a search input with
+  an icon, its list of cities (a listbox in the WAI-ARIA combobox pattern, moved through with the
+  arrow keys and chosen with Enter, by click or by touch), the no-match message in a live region,
+  and once chosen the `city-chosen` block with "Change". It takes `results`, `chosen`, `state` and
+  `error`, and emits `query` and `choose`; it injects nothing. It is not Join's `CityField`
+  ("Your city"), which searches one country and has no chosen block; the two share the combobox
+  pattern, not a component.
 - **`TextField`**, **`SelectField`**, **`Alert`** — reused for the other fields, the hours and the
   summary.
 
@@ -115,8 +119,8 @@ is not designed yet (L2-062).
 - **`AddOfficeForm`** — provided by the dialog: its `state` (`Editing`, `Adding`, `Failed`), the
   search's results, debounced 300 ms after typing stops on the injected clock, with the previous
   search cancelled. On success it calls `OfficesStore.added(office)`, which appends the card and
-  calls `fill(officeId)`, and `Toaster.success("Bologna added. Its forecast arrives in a
-  moment.")`.
+  calls `fill(officeId)` at once (ADR 0032), and `Toaster.show({ tone: 'success', strong: null,
+  text: 'Bologna added. Its forecast arrives in a moment.' })`.
 - **`AddOfficeDialogOpener`** — imports the dialog and the CDK Dialog dynamically on first use, as
   `InviteDialogOpener` does, so neither is in the initial bundle; it opens the dialog with
   `disableClose` while `Adding`.

@@ -20,9 +20,9 @@ end box
 
 page -> store : offices()
 store --> page : Office with forecast, forecastState and closures
-page -> domain : formatTemperature(7, unit), formatWind(24, unit), weatherLabel(rain, night)
+page -> domain : formatTemperature(7, unit), formatWind(24, unit), weatherWord(rain), isNightSky(hour)
 domain --> page : "7°", "24 km/h" (or "45°", "15 mph" in °F) (L2-060)
-page -> domain : nextClosure(closures, Toronto, now), whenLabel
+page -> domain : nextClosure(closures, Toronto, now), daysUntil, whenLabel
 domain --> page : "Santa Claus Parade · 23 Nov" (L2-061)
 page -> card : OfficeView
 alt forecastState Available
