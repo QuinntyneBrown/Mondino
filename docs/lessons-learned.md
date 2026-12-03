@@ -2025,3 +2025,50 @@ calls, failures, time-outs and latency labelled by source and outcome only (3); 
 readiness, proven before (4); an unhandled error logged by its type with the ProblemDetails'
 `correlationId` and nothing of the request (5); a full visit sends nothing off the app's origin (6).
 No other journey's count changes. Total: 97 (96.5, rounded; it was 94.9, shown as 94).
+
+## Journey 31: Settle the offices docs
+
+**What slowed it**
+
+- The designs leaned on names the code does not have: `Toaster.success` (it is
+  `Toaster.show({ tone: 'success', … })`), `weatherLabel` for an icon's word (it says "Foggy in
+  Milan"; the word alone is `weatherWord`), `whenLabel` with a time zone (it takes the days ahead,
+  from `daysUntil`), and two Open-Meteo classes, `OpenMeteoForecastSource` and
+  `CachedOfficeForecastSource`, which would have made a second call per city against L2-060
+  criterion 7. Each was checked against the code and corrected before any slice reads it.
+- A city's own holiday had no home: `IHolidayCalendar` takes a country, OpenHolidays has no patron
+  saint, and a region would close every Lombard office on Milan's day. `CalendarEntry.BelongsTo`
+  already matched a region in Mondino, so a `cityId` on Mondino's own calendar, read by a new
+  `ClosesOffice`, settled it without telling any source more, and without changing a teammate's
+  moments.
+- The mocks' closure titles are Italian ("Ognissanti") while the calendars give English ones; the
+  ADR leaves titles to the calendar and gives the cast's words to the e2e fixtures, as every cast
+  word is.
+- PlantUML was again missing; `repo1.maven.org` answered 429 and `repo.maven.apache.org` served the
+  jar. Rendering the whole `offices/` folder rewrote every PNG with new bytes; only those whose
+  `.puml` changed were kept.
+
+**Lessons**
+
+1. **Check a design's names against the code before the ADR is written.** A `grep` for each class,
+   function and token a design names finds what was renamed or never built, and the ADR then
+   decides on what exists.
+2. **Look for a rule the domain already has before adding an interface parameter.** The region
+   match in `BelongsTo` made a city's own holiday a data change, not a new contract with a source.
+3. **Re-render only the diagrams whose source changed.** PlantUML's output is not byte-stable
+   across versions; restore every PNG whose `.puml` is untouched, so the diff shows the decision.
+
+**Earlier lessons applied**
+
+- *Bring the docs in line first* (journey 1, lesson 6): AGENTS.md, ADR 0032, the four designs and
+  the design system each landed in a commit of their own before any code of journeys 32 to 38.
+- *Fill a design's `<TO SUPPLY>`s before code* (journeys 19, 22, 26 and 29): every one under
+  `offices/` and in the README's Offices paragraph is now ADR 0032's answer; what stays undesigned is
+  said in the design's words.
+- *The container lacks PlantUML* (journey 1): the jar from Maven Central and Graphviz from `apt`, as
+  before; it cost minutes, not a stop.
+- *Keep the cast out of the rules*: the seven extra teammates go to the seed and an Offices fixture,
+  and the pins fixture keeps the thirteen, so no other spec changes.
+
+**Progress:** docs only; journey 31 is 100 (from 0). No other journey's count changes. Total: 82
+(81.9, rounded; it was 80.2, shown as 80).
