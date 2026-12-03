@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dialogs and overlays — Mondino design system</title>
-<meta name="description" content="Mondino interrupts three times only. Everything else happens in place.">
+<meta name="description" content="Mondino interrupts four times only. Everything else happens in place.">
 <link rel="stylesheet" href="../tokens/tokens.css">
 <link rel="stylesheet" href="../assets/components.css">
 <link rel="stylesheet" href="../assets/ds.css">
@@ -67,6 +67,12 @@
       <li><a href="../components/day-ribbon.html">Day ribbon</a></li>
       <li><a href="../components/team-table.html">Team table</a></li>
       <li><a href="../components/city-section.html">City section</a></li>
+      <li><a href="../components/office.html">Office</a></li>
+      <li><a href="../components/office-status.html">Office status</a></li>
+      <li><a href="../components/weather-now.html">Weather now</a></li>
+      <li><a href="../components/forecast.html">Forecast</a></li>
+      <li><a href="../components/closures.html">Closures</a></li>
+      <li><a href="../components/city-search.html">City search</a></li>
     </ul></details>
     <details open><summary>Patterns</summary><ul>
       <li><a href="../patterns/forms.html">Forms</a></li>
@@ -83,12 +89,12 @@
     <header class="ds-header">
       <p class="ds-kicker">Pattern</p>
       <h1>Dialogs and overlays</h1>
-      <p class="ds-lead">Mondino interrupts three times only. Everything else happens in place.</p>
+      <p class="ds-lead">Mondino interrupts four times only. Everything else happens in place.</p>
       <div class="ds-meta"><span class="ds-pill ds-pill--ok">WCAG 2.2 AA</span><span class="ds-pill">Status: stable</span></div>
       <ul class="ds-toc"><li><a href="#overview">Overview</a></li><li><a href="#when">When to use</a></li><li><a href="#structure">Structure</a></li><li><a href="#states">States</a></li><li><a href="#responsive">Responsive behaviour</a></li><li><a href="#accessibility">Accessibility</a></li><li><a href="#content">Content</a></li><li><a href="#do-dont">Do and don’t</a></li><li><a href="#sources">Sources</a></li></ul>
     </header>
 <section class="ds-section" id="overview"><h2><a href="#overview">Overview</a></h2>
-<p>A dialog stops everything, so it is kept for the three moments when stopping is right: when a teammate asks to invite someone and needs the team’s invite link in front of them, before a team is left, and before unsaved settings are lost. The first is opened on purpose and closes freely; the other two are questions that must be answered.</p>
+<p>A dialog stops everything, so it is kept for the four moments when stopping is right: when a teammate asks to invite someone and needs the team’s invite link in front of them, when a teammate adds an office and fills in its form, before a team is left, and before unsaved settings are lost. The first two are opened on purpose and close freely; the other two are questions that must be answered. “Add an office” is the one form in a dialog, and the one wider dialog (<a href="../components/dialog.html">Dialog</a>, <code>dialog__panel--form</code>).</p>
 </section>
 
 <section class="ds-section" id="when"><h2><a href="#when">When to use</a></h2>

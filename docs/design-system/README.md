@@ -4,7 +4,7 @@ Extracted from [docs/mocks](../mocks/README.md) on 26 November 2026, as the mock
 
 The mocks are the design and the source of truth. This system is what they already decided, written down once: the tokens, the component CSS, and a page for every foundation, component and pattern. The mocks render through this system's `tokens.css` and `components.css`, so the two cannot drift apart.
 
-It holds 12 foundations, 38 components and 8 patterns, extracted from 82 mocks of 17 screens. Light and dark are both designed: dark is the prototype's own dark theme, and in it the globe is the same picture a little deeper, with a light outline.
+It holds 12 foundations, 44 components and 8 patterns, extracted from the mocks of Mondino App: 82 mocks of 17 screens, then Offices, its “Add an office” dialog and its toast. The Mondino Admin mocks are not documented: nothing of the admin is built until it has requirements and an ADR (open question 17 in the mocks’ README). Light and dark are both designed: dark is the prototype's own dark theme, and in it the globe is the same picture a little deeper, with a light outline.
 
 ## Foundations
 
@@ -41,7 +41,7 @@ It holds 12 foundations, 38 components and 8 patterns, extracted from 82 mocks o
 | [Status](components/status.html) | Early morning 07:00–08:59, Working hours 09:00–17:59, Evening 18:00–22:59, Probably asleep 23:00–06:59; Dot beside a local time: always with the status in words nearby | — | `pages/globe/selected`, `pages/globe/selected-asleep`, `pages/team/default`, `pages/globe/sharing-off`, `pages/profile/sharing-off` |
 | [Emblem](components/emblem.html) | The four kinds on soft sun; solid for today or a card; plain when a kind is switched off | — | `pages/globe/default`, `pages/moments/default`, `pages/profile/default`, `pages/brand/default` |
 | [Card](components/card.html) | Invite card: raised, over the globe; Pin card: flat, with a small globe | — | `pages/globe/empty`, `pages/profile/default`, `pages/team/empty` |
-| [Dialog](components/dialog.html) | Invite: a close button, the invite link in a copy field, and a foot with the team’s count and “Reset link”; Destructive, an alert dialog: a danger button, focus on “Stay”; Confirm, an alert dialog: the safe choice is primary and takes focus | Default, Busy, Failed, Copying was refused | `dialogs/invite/default`, `dialogs/invite/copy-failed`, `dialogs/leave-team/default`, `dialogs/leave-team/busy`, `dialogs/leave-team/failed`, `dialogs/unsaved-changes/default` |
+| [Dialog](components/dialog.html) | Invite: a close button, the invite link in a copy field, and a foot with the team’s count and “Reset link”; Form (`dialog__panel--form`, 528 px): “Add an office”; Destructive, an alert dialog: a danger button, focus on “Stay”; Confirm, an alert dialog: the safe choice is primary and takes focus | Default, City chosen, Invalid, Busy, Failed, Copying was refused | `dialogs/invite/default`, `dialogs/invite/copy-failed`, `dialogs/add-office/*`, `dialogs/leave-team/default`, `dialogs/leave-team/busy`, `dialogs/leave-team/failed`, `dialogs/unsaved-changes/default` |
 | [Toast](components/toast.html) | Success (the invite link was copied; you have just joined), and failure | — | `notifications/invite-link/success`, `notifications/invite-link/danger`, `dialogs/invite/copy-failed`, `pages/globe/just-joined` |
 | [Alert](components/alert.html) | Warning with an action; warning with a countdown; danger; and a form’s error summary; Banner: across the top of a screen | — | `pages/profile/lookup-unavailable`, `pages/join/rate-limited`, `pages/profile/rate-limited`, `pages/join/join-failed`, `pages/join/invalid`, `pages/sign-in/error`, `pages/create-team/error`, `dialogs/leave-team/failed`, `pages/team/weather-unavailable`, `notifications/refresh-banner/warning` |
 | [Save bar](components/save-bar.html) | Unsaved, saving, saved, could not save | — | `notifications/settings-bar/info`, `notifications/settings-bar/saving`, `notifications/settings-bar/success`, `notifications/settings-bar/danger` |
@@ -65,6 +65,12 @@ It holds 12 foundations, 38 components and 8 patterns, extracted from 82 mocks o
 | [Day ribbon](components/day-ribbon.html) | A small team: each teammate is a marker, and one row is enough; A large team, past 40 teammates: a bar for each half hour, the count over the tallest, and how many are in working hours | Marker, Marker, hover, Marker, focus | `pages/team/default`, `pages/team/edge`, `pages/team/empty`, `pages/team/hundreds` |
 | [Team table](components/team-table.html) | Rows: a teammate, you, and someone asleep (night icon); Weather unavailable: the cell says so; times and status stay; A large team: the search beside the filter, the column headings once, and a section per city (two of Honolulu’s four rows shown here) | Default, Hover | `pages/team/default`, `pages/team/working`, `pages/team/asleep`, `pages/team/weather-unavailable`, `pages/team/edge`, `pages/team/hundreds`, `pages/team/hundreds-no-match` |
 | [City section](components/city-section.html) | Under the shared column headings: a city open (two of Honolulu’s four rows shown here), and two closed | Closed, Open, Hover, Focus | `pages/team/hundreds`, `pages/team/hundreds-no-match` |
+| [Office](components/office.html) | The HQ (“HQ”); your office (“Your office”); just added, with no one working from it (“No one works from Bologna yet · 12 desks”); Closing soon; Closed; °F on a 12-hour clock; weather unavailable | Avatar link: Default, Hover, Focus; Loading (placeholder card); Pending (weather on its way) | `pages/offices/default`, `pages/offices/after-hours`, `pages/offices/closures-open`, `pages/offices/fahrenheit-12-hour`, `pages/offices/weather-unavailable`, `pages/offices/just-added`, `pages/offices/loading`, `pages/offices/empty`, `pages/offices/error` |
+| [Office status](components/office-status.html) | Open, Closing soon (a ring round its dot), Closed, Closed today | — | `pages/offices/default`, `pages/offices/after-hours` |
+| [Weather now](components/weather-now.html) | °C on a 24-hour clock; °F on a 12-hour clock | Default, Pending, Unavailable | `pages/offices/default`, `pages/offices/fahrenheit-12-hour`, `pages/offices/weather-unavailable`, `pages/offices/just-added`, `notifications/office-added/success` |
+| [Forecast](components/forecast.html) | °C; °F | Default, Pending, Unavailable | `pages/offices/default`, `pages/offices/fahrenheit-12-hour`, `pages/offices/weather-unavailable`, `pages/offices/just-added` |
+| [Closures](components/closures.html) | Three, closed; three, open; two | Closed, Open, Hover, Focus | `pages/offices/default`, `pages/offices/closures-open`, `pages/offices/fahrenheit-12-hour` |
+| [City search](components/city-search.html) | Empty; cities offered; no match; chosen | Default, Hover, Focus, Invalid, Disabled | `dialogs/add-office/default`, `dialogs/add-office/choosing-city`, `dialogs/add-office/no-match`, `dialogs/add-office/city-chosen`, `dialogs/add-office/invalid`, `dialogs/add-office/busy`, `dialogs/add-office/failed` |
 
 Components from the skill's core set that Mondino does not have, and so are not documented: menu, textarea, checkbox, slider, date picker, file upload, sidebar, breadcrumb, pagination, stepper, drawer, popover, tooltip, progress bar. None appears in a mock, and the product stays small on purpose. One is added here when a mock first needs it. Two that the mocks now draw have no page of their own: the combobox (“Your city”, on Join while the postal code lookup is down) is documented on [Text field](components/text-field.html) and [Form field](components/form-field.html), and the disclosure that the core set calls an accordion is the [City section](components/city-section.html).
 
@@ -76,7 +82,7 @@ Components from the skill's core set that Mondino does not have, and so are not 
 | [Feedback and loading](patterns/feedback-and-loading.html) | Every action answers at once, where the teammate is looking, and waiting always says what it is waiting for. |
 | [Empty and error states](patterns/empty-and-error-states.html) | What Mondino says when there is nothing to show, when a filter or a search found nothing, when it could not load, and when a screen is not for this person. |
 | [Navigation and page structure](patterns/navigation-and-page-structure.html) | A handful of screens and one header. The whole app stays this small. |
-| [Dialogs and overlays](patterns/dialogs-and-overlays.html) | Mondino interrupts three times only. Everything else happens in place. |
+| [Dialogs and overlays](patterns/dialogs-and-overlays.html) | Mondino interrupts four times only. Everything else happens in place. |
 | [Data tables and lists](patterns/data-tables-and-lists.html) | How Mondino lists teammates and moments: in an order that means something, with a row that opens the globe, at any size of team. |
 | [Notifications](patterns/notifications.html) | Mondino sends one thing, the sign-in link a teammate asks for. Everything else it tells you on the screen you are looking at. |
 | [Content and tone](patterns/content-and-tone.html) | A small, warm product about people far apart. It speaks plainly and never claims to know more than a clock and a calendar can tell. |
@@ -92,6 +98,29 @@ Components from the skill's core set that Mondino does not have, and so are not 
 - A teammate's own colour is one of 13 (`--palette-teammate-1` to `-13`, set by `.hue-1` to `.hue-13`); each holds 4.5:1 under white initials.
 
 ## Changelog
+
+### 3 December 2026: Offices
+
+The Offices mocks (`pages/offices`, `dialogs/add-office`, `notifications/office-added`, transcribed on 30 November 2026) are documented. Their CSS was already in `assets/components.css`, written when they were transcribed; this pass writes it down, gives one raw width a token and tidies two rules. No class was renamed, so the mocks render as before. Mondino Admin's pieces (`page-head`, `disclosure`, `closure-list`, `data-table`, `meter`, `admin`, `admin-nav`, `badge--square`, `office-status--sm`, `forecast--full`, `office__grid--now`, `office__clock--hero`) are not documented: the admin is not built and has no requirement.
+
+**Components added.** [Office](components/office.html), [Office status](components/office-status.html), [Weather now](components/weather-now.html), [Forecast](components/forecast.html), [Closures](components/closures.html) and [City search](components/city-search.html), listed under Offices on the index and in every page's navigation.
+
+**Components changed.** [Dialog](components/dialog.html): the form dialog, `dialog__panel--form`, 528 px from 576 px and a sheet from the bottom under it, used by “Add an office”, beside the 440 px every other dialog has; its states (default, city chosen, invalid, busy, failed), focus, copy and sources. Its responsive note said a dialog was `--layout-overlay-max` (448 px) wide; the stylesheet draws it 440 px, and the note now says so. [Dialogs and overlays](patterns/dialogs-and-overlays.html): Mondino interrupts four times, not three.
+
+**Tokens added.** `--layout-dialog-form-max` (`33rem`, 528 px), the form dialog's width, in place of a raw `33rem` in `assets/components.css`; on [Layout](foundations/layout.html) and in `tokens.json`. It is a dimension, the same in light and dark. No colour token was needed: every colour the Offices pieces use was already a semantic token.
+
+**Stylesheet tidied.** `.office__closures time` reads `--space-20` in place of a raw `5rem` (the same value). The pending weather's placeholder sizes (`.weather-now--pending .skeleton--num`, `.skeleton--short`), which Offices uses, moved out of the Mondino Admin section to sit beside `.weather-now--pending`, unchanged.
+
+**Contrast pairs added**, both themes (light / dark):
+
+| Pair | Where | Light | Dark |
+|---|---|---|---|
+| `--color-fg-people` on `--color-people-subtle` | “Your office” and “New” badges; the chosen city's pin icon | 6.94:1 | 6.61:1 |
+| `--color-fg-default` on `--color-people-subtle` | the chosen city's name | 12.70:1 | 13.14:1 |
+| `--color-fg-muted` on `--color-people-subtle` | the chosen city's region and country | 5.23:1 | 5.78:1 |
+| `--color-warning-icon` on `--color-bg-surface` | the ring round the “Closing soon” dot | 6.92:1 | 9.45:1 |
+
+The rest of what Offices draws reuses pairs already checked: text and muted text on the surface (15.72 / 15.37 and 6.47 / 6.77), “HQ” (`--color-fg-inverse` on `--color-bg-inverse`, 14.33 in both), the next closure on soft sun (13.91 / 11.34), a city row pointed at (12.71 / 13.86, its region 5.23 / 6.10), the open dot (4.90 / 7.39 against 3:1), the error text (8.60 / 7.73) and the chosen city's edge (`--color-people` on the surface).
 
 ### 27 November 2026: the prototype's indigo and violet palette
 
@@ -176,6 +205,13 @@ Page URLs and existing token names are unchanged. Values are in `tokens/tokens.c
 | `assets/components.css` | The mocks' `.backdrop` is the night at 45% in both themes, as the prototype draws it, written with `--palette-night`; `--color-bg-backdrop`, which the app reads, is the night at 55% in light and black at 65% in dark. | Found while changing the palette and left as it is: it predates this change, and the palette keeps every alpha. |
 | `pages/team/hundreds` | The line under a city's 50th teammate (`.city-section__more`) is styled and described in the mock's note, but no mock draws it. | Documented as a class on City section, without a specimen. |
 | `pages/globe/selected`, `pages/moments/default` | The sport moment “Clásico Nacional” is drawn with a trophy on its moment card and its Moments row, and with the sport kind's own icon on the Globe's panel row. | Not resolved here. A kind has one icon; Iconography lists the kind's own. |
+| `pages/offices/after-hours` (dark) | The ring that tells “Closing soon” from Open is the light sun round a brighter sun dot: 1.1:1 against the dot (3.75:1 in light), so in dark it reads as a larger dot, not a ring. | Not resolved here; it is the mocks' look. The words carry the status (WCAG 1.4.1 is met), and the ring holds 9.45:1 against the card. A darker ring in dark, or a gap between dot and ring, is for the mock to decide. |
+| `dialogs/add-office/choosing-city` | The cities are a list of buttons that Tab reaches one by one; the mock's note and L2-062 criterion 2 ask for the arrow keys and Enter, the combobox pattern that “Your city” on Join draws (`role="combobox"`, `aria-activedescendant`, a `role="listbox"` of options). | Not resolved; documented as the mock draws it, with the gap called out on [City search](components/city-search.html). |
+| `pages/offices/*` | “Closed today” (L2-059) is in the mock's note and in no mock. | Documented with Closed's look and modifier (`office-status--closed`) until a mock draws it. |
+| `pages/offices/fahrenheit-12-hour` | The 12-hour clock reads “10:05 am”, as L2-014 and every other mock do; L2-059 criterion 5 writes “10:05 AM” and “9:00 AM–5:30 PM weekdays”. | The mock is right; L2-059 needs bringing in line. |
+| `pages/offices/just-added` | Bologna's card carries a “New” badge (`badge badge--people`); L2-058 names only “HQ” and “Your office”, and nothing says when “New” goes. | Documented as drawn; for the requirement or the mock to settle. |
+| `pages/offices/just-added` | The pending weather's placeholder sizes sat in the Mondino Admin section of `assets/components.css`. | Moved beside `.weather-now--pending`, unchanged. |
+| `assets/components.css` | The form dialog's 528 px was a raw `33rem`; `.office__closures time` was a raw `5rem`. | Token `--layout-dialog-form-max`; `--space-20`. |
 
 Drift between the Magic Patterns prototype and the mocks (a postal code on another teammate's panel, pin as text under 4.5:1, hairline input edges, a status shown by a dot alone, the prototype's “No Mondino account uses…” on Sign In, its plans and admins, and so on) was corrected when the mocks were written and is listed in [the mocks' README](../mocks/README.md).
 
@@ -185,15 +221,16 @@ Still open, carried from the mocks: what “Reset link” asks before it acts; w
 
 ## Verification
 
-Run on 27 November 2026, after the palette change:
+Run on 3 December 2026, after Offices was added:
 
 | Check | Command | Result |
 |---|---|---|
-| Contrast, both themes | `python .claude/skills/extracting-design-systems/scripts/check_contrast.py docs/design-system/tokens/tokens.css --pairs docs/design-system/tokens/contrast-pairs.json` | 128 passed, 0 failed, 0 unresolved (64 pairs in each theme; none removed, no minimum lowered) |
-| Structure, sections, tokens-only colour, links | `python .claude/skills/extracting-design-systems/scripts/check_design_system.py docs/design-system` | 59 pages (38 components, 8 patterns), 0 errors, 0 warnings |
-| Mocks, rendering through this system | `python .claude/skills/writing-html-mocks/scripts/check_mocks.py docs/mocks` | 17 screens, 89 mocks, 0 errors, 0 warnings |
-| `tokens.json` | Generated again from `tokens.css` and compared | Identical |
-| Pages in a browser | Headless Chromium at 320, 360, 768 and 1280 px, light and dark | All 59 pages opened at the four widths in both themes: no page error, no failed request, no sideways scroll, no token without a value, and every live contrast ratio on the pages passes. Looked at by eye in the mocks, light and dark: Join (default and invalid), Sign In, Create Team, Globe (default, selected, hundreds), Team, Moments, Profile & Settings, the invite dialog, “Leave Northwind?”, both invite toasts and the brand sheet. |
+| Contrast, both themes | `python .claude/skills/extracting-design-systems/scripts/check_contrast.py docs/design-system/tokens/tokens.css --pairs docs/design-system/tokens/contrast-pairs.json` | 136 passed, 0 failed, 0 unresolved (68 pairs in each theme; 4 added, none removed, no minimum lowered) |
+| Structure, sections, tokens-only colour, links | `python .claude/skills/extracting-design-systems/scripts/check_design_system.py docs/design-system` | 65 pages (44 components, 8 patterns), 0 errors, 0 warnings |
+| Mocks, rendering through this system | `python .claude/skills/writing-html-mocks/scripts/check_mocks.py docs/mocks` | 33 screens, 148 mocks, 0 errors, 0 warnings |
+| `tokens.json` | Generated again from `tokens.css` and compared | Identical; the only change from the last pass is `--layout-dialog-form-max` |
+| Ids and ARIA references on the new pages | Every `id` unique on its page; every `aria-labelledby`, `aria-describedby` and `aria-controls` resolves | Passed |
+| Pages in a browser | — | Not run in this pass: the browser sweeps run when a person asks. The last run, on 27 November 2026, covered the 59 pages before Offices. |
 
 To regenerate `tokens.json` after changing a token:
 

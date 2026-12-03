@@ -328,6 +328,7 @@
   --layout-pin-card-width: 21.25rem; /* "Your pin" beside the settings */
   --layout-field-short: 11rem;       /* the postal code beside the country */
   --layout-overlay-max: 28rem;       /* a dialog, a toast, the save bar */
+  --layout-dialog-form-max: 33rem;   /* a dialog that holds a long form: "Add an office" */
   --layout-invite-card-width: 20rem; /* the invite card over the globe */
   --layout-globe-phone-height: 26.25rem;
   --layout-globe-tablet-height: 35rem;
