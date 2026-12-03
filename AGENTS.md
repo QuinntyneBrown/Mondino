@@ -15,7 +15,7 @@ more. It is a responsive web application, used on a phone, a tablet, a desktop a
 screen.
 
 **Direction.** One question decides everything: what is it like where my teammate is, right
-now? The whole app is three ways in and four screens, and it stays that small:
+now? The whole app is three ways in and five screens, and it stays that small:
 
 1. **Join**: "Put yourself on the map." A name, a country and a postal code, beside the globe
    with the team already on it. The postal code is looked up ("Finding 20121…"), the pin is
@@ -40,9 +40,16 @@ now? The whole app is three ways in and four screens, and it stays that small:
    time, offset, weather and next moment, filtered by All, Working now or Asleep. Past 40
    teammates the ribbon counts them at each half hour, and the list is searched and split into
    a section per city.
-6. **Moments**: the holidays, races and local happenings where teammates live, filtered by
+6. **Offices**: the places the team works from, each with its own clock, opening hours, local
+   holidays and a five-day forecast. One card per office, in the order they were added: its
+   name, "HQ" or "Your office" where it is one, its street address, the teammates who work
+   there and its desks; its local time, offset and office status ("Open", "Closing soon",
+   "Closed", "Closed today"); its weather now and five days ahead; and its next closure or
+   local event. Any teammate may add an office with "Add an office", which finds its city first.
+   An office gives no one a role, and it is not a pin: offices are not on the globe.
+7. **Moments**: the holidays, races and local happenings where teammates live, filtered by
    kind, with today's moment at the top, then This week and Later.
-7. **Profile & Settings**: "Your pin." The teammate's own pin on a small globe, their location,
+8. **Profile & Settings**: "Your pin." The teammate's own pin on a small globe, their location,
    temperature in °C or °F, a 24-hour or 12-hour clock, which kinds of moment show on the globe,
    what teammates see (their weather, and whether they are working or asleep), and leaving the
    team.
@@ -66,12 +73,20 @@ now? The whole app is three ways in and four screens, and it stays that small:
 
 Mondino has no chat, no calendar or meeting scheduler, no presence or activity tracking, no
 precise location, no social feed, no adverts, and no admins or roles: whoever makes a team is
-a teammate like any other. "Invite teammate" opens a dialog with the team's invite link, a
+a teammate like any other, and any teammate may add an office. The mocks also draw a separate
+*Mondino Admin* (`pages/admin-*` and its dialogs), with admins, owners and roles; it works
+against this rule, has no requirement, and is not built (open question 17 of
+`docs/mocks/README.md`). "Invite teammate" opens a dialog with the team's invite link, a
 button to copy it and a way to reset it, and nothing else. There is no "Message" button:
 Mondino has no chat. Three things are not designed yet, and none is built before its design
 exists: how a teammate who joined by invite link, and so gave no email, signs in again; what a
 sign-in link shows once it has expired or been used; and what "Reset link" asks before it acts
-(`docs/mocks/README.md` lists them). Before adding or
+(`docs/mocks/README.md` lists them). Offices has its own (L2-058, L2-062, open questions 16 to
+20): how a teammate says which office they work from, how an office becomes the HQ, changing or
+removing an office, what an office shows once a teammate who worked there leaves, and what "Add
+an office" shows when the city search is down or the team holds 50 offices; "Your office",
+"HQ" and an office's teammates are shown as the backend gives them
+([ADR 0032](docs/adr/0032-offices.md)). Before adding or
 changing anything, ask how it serves seeing where a teammate is and what it is like there right
 now; if it does not, do not build it, and if a request works against it, say so.
 
@@ -89,7 +104,7 @@ Do not invent a mission in its place.
 ## Design
 
 The design is the **Mondino App** prototype in Magic Patterns (the *Global Teammate Globe* OS):
-the frames Join, Sign In, Create Team, Invite Needed, Globe, Team, Moments, Profile & Settings,
+the frames Join, Sign In, Create Team, Invite Needed, Globe, Team, Offices, Moments, Profile & Settings,
 Left Team and Not Found. Beside it is the *Mondino Brand*
 prototype (the frame *Logo & Wordmark*): the mark and wordmark on paper, ink and pin, the mark at
 sizes down to 16 px, the app icon, the colours, the type and the pins. The OS's own design
@@ -126,17 +141,19 @@ detailed design are brought in line with it in that order, before any code.
   aims for.
 - **Phone:** one column. Globe puts the globe on top and the panel under it, and the header
   shows the mark without the wordmark and "Invite teammate" as an icon. Team shows each
-  teammate's name, status, local time and next moment. A dialog is a sheet from the bottom.
+  teammate's name, status, local time and next moment. An office's card is one column. A dialog
+  is a sheet from the bottom.
 - **Tablet and desktop:** Join, Sign In and Create Team put the form beside the globe, Globe
-  puts the panel to the right of the globe, Team is a table, and Profile & Settings keeps the
-  teammate's pin beside the settings.
+  puts the panel to the right of the globe, Team is a table, an office's card has three columns
+  from 992 px, and Profile & Settings keeps the teammate's pin beside the settings.
 - **Motion.** A panel changes with a short fade, a dialog and a toast come in the same way, and
   a newly placed pin pulses. Reduced motion removes them all, and stops the globe turning on
   its own.
 
 Before a screen is built or changed, its states are drawn in `docs/mocks/`. The prototype's
 sample team (Northwind, its thirteen teammates, their cities, postal codes, weather and moments,
-and its "today") is the cast, not rules. Where the prototype works against a rule here (it tells
+its three offices and the seven more teammates who work from them, and its "today") is the cast,
+not rules. Where the prototype works against a rule here (it tells
 a stranger whether an email is known, it speaks of plans and admins, it shows a status by colour
 alone), the mocks follow the rule, and `docs/mocks/README.md` records each place they depart,
 and why.
@@ -144,11 +161,12 @@ and why.
 ## Where things are
 
 - **The frontend is what people use.** `frontend/` is an Angular workspace and holds every
-  screen: Join, Sign In, Create Team, Globe, Team, Moments and Profile & Settings, and the
-  globe itself.
+  screen: Join, Sign In, Create Team, Globe, Team, Offices, Moments and Profile & Settings,
+  and the globe itself.
 - **The backend holds the team.** `backend/` is a .NET service: teams and their invite links,
   teammates and their pins, sign-in links, the lookup that turns a postal code into a city, a position and a
-  time zone, the weather at each pin, and the moments where teammates live. It is the only
+  time zone, the weather at each pin, the moments where teammates live, and the team's offices
+  with their weather, forecast and closures. It is the only
   thing that calls the weather, postal code and calendar sources.
 - Before building a feature, read its requirement (`docs/specs/`, `docs/journeys.md`), its
   detailed design (`docs/detailed-designs/`) and its mocks (`docs/mocks/`, the source of truth
@@ -168,7 +186,13 @@ shows the teammate's "local time", their "weather" and their "status": "Working 
 morning", "Evening" or "Probably asleep". How far a teammate is ahead or behind is their
 "offset", and the working hours two teammates share are their "overlap". Something happening
 where a teammate lives is a "moment", and its "kind" is a "holiday", "Formula 1", a "local
-event" or "sport".
+event" or "sport". A place the team works from is an "office", with its "desks" and its
+"opening hours", Monday to Friday; the team's headquarters is its "HQ", and the office the viewer
+works from is "Your office". Whether an office's doors are open now is its "office status":
+"Open", "Closing soon", "Closed" or "Closed today". An office's weather for today and the next
+four days is its "forecast"; a holiday that closes it is a "closure", and something happening in
+its city that closes nothing is a "local event". Never "people", "members", "workspace" or
+"admin".
 
 ## Prefer best practice
 
@@ -238,14 +262,14 @@ better than one that keeps growing. A further application needs its own ADR.
   its unit tests, never in a component.
 - Each service has a contract and an injection token in `api`; components depend on the token.
 - **No inline forms.** Button-triggered editing opens a CDK Dialog or navigates to a screen.
-  Never hand-roll modals. The invite dialog, "Leave Northwind?" and "Leave without saving?" are
-  CDK Dialogs.
+  Never hand-roll modals. The invite dialog, "Add an office", "Leave Northwind?" and "Leave
+  without saving?" are CDK Dialogs.
 - A contract refuses with an error whose `code` a screen branches on; the teammate sees a generic
   message. Names and error strings from the backend or from storage are data, rendered as text,
   never as HTML.
-- **What a teammate writes is data.** A teammate's name and role, a team's name, and a city or
-  a moment's title from an outside source are rendered as text, never as HTML, wherever they
-  appear.
+- **What a teammate writes is data.** A teammate's name and role, a team's name, an office's
+  name and street address, and a city or a moment's or closure's title from an outside source
+  are rendered as text, never as HTML, wherever they appear.
 - **A postal code is the teammate's own.** It appears only on that teammate's own Join, Create
   Team and Profile & Settings screens. It is never kept in browser storage, never in a URL, and
   never in what the frontend receives about another teammate.
@@ -275,12 +299,15 @@ Clean architecture, strict dependency direction: `Mondino.Domain` (entities, zer
 - **A postal code never leaves the backend for another teammate.** It is used to find the
   city, the position and the time zone, and is returned only to the teammate it belongs to. A
   pin is placed at the city, never at the postal code's own position. An email never leaves it
-  for another teammate either.
+  for another teammate either. An office's street address is the office's, not a teammate's: it
+  is shown to its team and never sent to an outside source, and a teammate on an office's card
+  is a name, initials and a colour, and nothing more.
 - **Outside sources sit behind interfaces in `Mondino.Application`.** The postal code lookup,
   the weather (Open-Meteo) and the holiday and race calendars are called only by the backend,
   with a timeout, and their answers are cached. When one fails, a pin still shows its local
-  time; nothing fails because the weather is missing. An outside source receives a place,
-  never a teammate's name or their team. The sender of sign-in emails sits behind an interface
+  time, and an office its time and office status; nothing fails because the weather is missing.
+  An outside source receives a place, never a teammate's name, an office's name or address, or
+  their team. The sender of sign-in emails sits behind an interface
   too, and receives an address and a link and nothing else.
 - Local time is not stored or sent: the backend gives a pin's time zone, and the browser works
   out the time. Anything on the backend that depends on the time reads `TimeProvider`.

@@ -45,7 +45,7 @@ changes from "Closing soon" to "Closed" with no reload and no timer of its own.
 ### Frontend — `@mondino/domain`, `time/`
 
 - **`localTime(now, timeZoneId)`**, **`formatTime(time, format)`**, **`formatDay(time)`** — the
-  existing helpers, reused for an office's clock ("10:05", "10:05 AM") and its day ("Monday 27
+  existing helpers, reused for an office's clock ("10:05", "10:05 am") and its day ("Monday 27
   Oct").
 - **`offsetBetween(now, timeZoneId, viewerTimeZoneId)`** and **`formatOffset(offset, 'panel')`**
   — reused for "5h behind you" and "same time as you" (L2-016's words).
@@ -55,7 +55,7 @@ changes from "Closing soon" to "Closed" with no reload and no timer of its own.
   hour before `closesAt`; `open` otherwise. A local event closes nothing. The table of its cases
   is tested one row each.
 - **`OFFICE_STATUS_NAMES`** — "Open", "Closing soon", "Closed", "Closed today".
-- **`officeHoursLabel(hours, format)`** — "09:00–17:30 weekdays", or "9:00 AM–5:30 PM weekdays"
+- **`officeHoursLabel(hours, format)`** — "09:00–17:30 weekdays", or "9:00 am–5:30 pm weekdays"
   on a 12-hour clock.
 
 ### Frontend — `@mondino/components`
