@@ -7,7 +7,7 @@ offset ("Monday 27 Oct · 5h behind you", "same time as you"), its office status
 "Closing soon" with a ring around its dot, "Closed", "Closed today") and its hours ("09:00–17:30 weekdays").
 The browser works it all out from the office's time zone, its hours and its closures and the one shared
 `CLOCK`; the backend sends no time and no status. When the clock passes 17:30 in Toronto, its card turns
-"Closed" with no reload and no timer of its own. On a 12-hour clock it reads "10:05 AM" and "9:00 AM–5:30 PM
+"Closed" with no reload and no timer of its own. On a 12-hour clock it reads "10:05 am" and "9:00 am–5:30 pm
 weekdays".
 
 The card's first column is journey 32's. Weather is journey 34's, and the closures the backend fills are
