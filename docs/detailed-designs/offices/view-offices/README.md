@@ -46,7 +46,9 @@ again every 15 minutes on the shell's clock while the tab is visible (ADR 0025, 
 
 - **`Office`** — entity: `Id`, `TeamId`, `Name` (at most 60 characters), `StreetAddress` (at most
   120), `CityId` and `City`, `Desks` (1 to 9,999), `Hours` (`OfficeHours`), `IsHeadquarters` and
-  `AddedAt`. Its city is a `City` row as a teammate's is; its address is never sent to an outside
+  `AddedAt`. `Hours` is worked out from two columns, `OpensAt` and `ClosesAt`: EF Core's
+  in-memory provider, on which every backend test runs, cannot store a complex property, so
+  `OfficeHours` is not mapped as one. Its city is a `City` row as a teammate's is; its address is never sent to an outside
   source (L2-064).
 - **`Team`** — gains `Offices`, kept in the order they were added, and `AddOffice`
   (`offices/add-office`).
@@ -61,14 +63,16 @@ again every 15 minutes on the shell's clock while the tab is visible (ADR 0025, 
 - **`GetOfficesQuery`** — MediatR request carrying `TeamId`. `TeamScopeBehaviour` refuses it for
   anyone who is not a teammate of that team (401 or 404, L2-043).
 - **`GetOfficesQueryHandler`** — loads the team's offices with their cities in the order they were
-  added, and the teammates whose `OfficeId` names one of them. It builds an `OfficeDto` for each,
+  added (then by id), and the teammates whose `OfficeId` names one of them, the viewer first and
+  the rest in the order they joined, as the mock draws Milan's (Sofia, Luca, Giulia). It builds an `OfficeDto` for each,
   asks `OfficeConditionsReader` for each office's forecast and closures
   (`offices/show-office-weather-and-closures`), and returns an `OfficesDto`.
 - **`OfficesDto`** — `Offices` (a list of `OfficeDto`) and `InOfficeCount`, the number of
   teammates who work from one of them.
 - **`OfficeDto`** — `Id`, `Name`, `StreetAddress`, `City` (`CityName`, `Region`, `CountryCode`,
   `TimeZoneId`), `Desks`, `OpensAt` and `ClosesAt` (`"09:00"`), `IsHeadquarters`, `IsViewers`,
-  `Teammates`, `Forecast`, `ForecastState` and `Closures`.
+  `Teammates`, `Forecast`, `ForecastState` and `Closures`. Journey 32 builds every field up to
+  `Teammates`; the forecast and the closures join it with journeys 34 and 35.
 - **`OfficeTeammateDto`** — `TeammateId`, `Name`, `Initials` and `Colour`. It is the whole of
   what an office's card holds about a teammate (L2-058).
 
@@ -78,7 +82,8 @@ again every 15 minutes on the shell's clock while the tab is visible (ADR 0025, 
   Toronto (the HQ), Milan and Rome, and the seven teammates who work from them (Ethan Clarke, Maya
   Singh, Olivia Tremblay and Daniel Okoro in Toronto; Giulia Romano in Milan; Marco Conti and
   Chiara De Luca in Rome), and sets the `OfficeId` of each, with Luca Ferri's in Milan. It adds
-  only what is missing (ADR 0032).
+  only what is missing (ADR 0032). The seven join before the thirteen's newest five, and Giulia
+  just after Luca, so the Join screen's avatars, the five newest, are still the mocks' own.
 
 ### Backend — `Mondino.Api`
 
@@ -91,13 +96,20 @@ again every 15 minutes on the shell's clock while the tab is visible (ADR 0025, 
 - **`OfficesApi`** and **`OFFICES_API`** — the contract and its token: `getOffices(teamId)`,
   `getOffice(teamId, officeId)`, `searchCities(teamId, text)` and `addOffice(teamId, office)`.
   **`HttpOfficesApi`** implements it; the offices route binds it, so its code stays out of the
-  initial bundle.
+  initial bundle. Journey 32 builds `getOffices` only; each other method joins the contract with
+  the journey that first calls it.
+- **`OfficeView`**, **`OfficeTeammateView`** — what a card draws, built by the page: an office's
+  name, street address, "HQ" and "Your office", its teammates each with the address their
+  avatar opens, and its count line.
 
 ### Frontend — `@mondino/domain`
 
 - **`officesSummary(offices, inOfficeCount)`** (`offices/`) — "3 offices · 9 teammates work from
   one · the rest are remote", with "1 office" and "1 teammate" in the singular, or "No offices
-  yet".
+  yet". With no teammate in an office it reads "3 offices · 0 teammates work from one · the rest
+  are remote"; the mocks draw no such team, and the sentence stays mechanical until one does.
+- **`officeCount(name, teammates, desks)`** (`offices/`) — a card's count line: "4 teammates · 40
+  desks", or "No one works from Bologna yet · 12 desks" for an office no one works from.
 
 ### Frontend — `@mondino/components`
 
@@ -107,8 +119,15 @@ again every 15 minutes on the shell's clock while the tab is visible (ADR 0025, 
   by `--space-1`; `AvatarGroup` is decorative and hidden from assistive technology, so the card
   draws its own avatar links. It renders `OfficeStatus`, `WeatherNow`, `Forecast` and the closures'
   `details` element, and injects nothing.
-- **`EmptyState`** — reused for "Add the places your team works from", left-aligned.
-- **`Skeleton`** — reused for the three placeholder cards.
+- **`EmptyState`** — reused for "Add the places your team works from". It gains the `office` tone,
+  which draws a building, and `align="left"` (`empty--left`), which sets it under the screen's own
+  heading.
+- **`OfficePlaceholder`** (`mo-office-placeholder`) — a card's frame and grid with a `Skeleton` in
+  each column, decorative and hidden from assistive technology; Offices draws three while it
+  loads.
+- **`AppHeader`** — under 576 px the header has the teammate screens' four tabs, so its tabs take
+  a second row of their own across its width; from 576 to 640 px its gaps tighten to 12 px
+  (`docs/mocks/README.md`).
 
 ### Frontend — `mondino`
 

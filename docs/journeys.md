@@ -31,11 +31,11 @@
 | 29 | [Stay fast and light](prompts/29-stay-fast-and-light-prompt.md) | Open quickly, turn smoothly, hold steady memory all day. | L2-046, L2-047 | 6 | 60 |
 | 30 | [Observe without exposing](prompts/30-observe-without-exposing-prompt.md) | Operators see backend health; telemetry carries no teammate. | L2-051 | 3 | 100 |
 | 31 | [Settle the offices docs](offices-prompts/31-settle-the-offices-docs-prompt.md) | Bring AGENTS.md, an ADR, the designs and the design system in line for Offices. | L2-058 to L2-065 | 3 | 100 |
-| 32 | [View offices](offices-prompts/32-view-offices-prompt.md) | See the team's offices: who works where, with HQ and your office. | L2-058, L2-063 | 5 | 0 |
+| 32 | [View offices](offices-prompts/32-view-offices-prompt.md) | See the team's offices: who works where, with HQ and your office. | L2-058, L2-063 | 5 | 100 |
 | 33 | [Show an office's time and status](offices-prompts/33-show-office-time-and-status-prompt.md) | See each office's local time, offset, hours and whether it is open. | L2-059 | 3 | 0 |
 | 34 | [Show an office's weather](offices-prompts/34-show-office-weather-prompt.md) | See each office's weather now and five days ahead. | L2-060, L2-064 | 5 | 0 |
 | 35 | [Show an office's closures](offices-prompts/35-show-office-closures-prompt.md) | See each office's holidays and local events. | L2-061, L2-064 | 4 | 0 |
 | 36 | [Add an office in the API](offices-prompts/36-add-office-in-the-api-prompt.md) | The city search and adding an office, validated by the backend. | L2-063, L2-064 | 4 | 0 |
 | 37 | [Add an office](offices-prompts/37-add-office-prompt.md) | Find the city, fill in the office and see its card arrive. | L2-062 | 5 | 0 |
 | 38 | [Offices at every width](offices-prompts/38-offices-at-every-width-prompt.md) | Use Offices at every width, by keyboard, with its data kept private. | L2-065, L2-064 | 1 | 0 |
-| | **Total** | | | **177** | **82** |
+| | **Total** | | | **177** | **85** |

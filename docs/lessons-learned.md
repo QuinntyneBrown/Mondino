@@ -2072,3 +2072,50 @@ No other journey's count changes. Total: 97 (96.5, rounded; it was 94.9, shown a
 
 **Progress:** docs only; journey 31 is 100 (from 0). No other journey's count changes. Total: 82
 (81.9, rounded; it was 80.2, shown as 80).
+
+## Journey 32: View offices
+
+**What slowed it**
+
+- The container had no .NET SDK, and Microsoft's own hosts were refused; `apt-get install
+  dotnet-sdk-10.0` served it, and `dotnet tool install --global dotnet-ef` the migrations tool.
+- `OfficeHours` as an EF Core complex property threw `KeyNotFoundException` on the in-memory
+  provider every backend test runs on. The hours became two plain columns, `OpensAt` and
+  `ClosesAt`, with `Hours` worked out from them and ignored by EF.
+- Seeding the seven teammates who work from an office changed 45 backend tests: team counts, the
+  weather's and the calendars' positions and cities, and the Monza, Lombardy and Raptors moments,
+  which now reach the office cast too. Each was corrected to the new truth, not loosened. Their
+  join dates were set before the thirteen's newest five, so the Join screen's avatars stayed the
+  mocks'.
+- A fourth tab made the header overflow: under 576 px it scrolled, and the mock itself ran 11 px
+  past a 576 px window. The design system and the mocks were changed first (a second row under
+  576 px, a 12 px gap to 640 px, a row in the mocks' departures), then the app.
+- `every-screen-accessible.spec.ts` fails each light case in this container at `enlargeText`:
+  Chromium's `Page.setFontSizes` leaves the text at 16 px. It fails the same way on `main` here, so
+  it is the container's, not this change's; it is a sweep, not run in CI.
+
+**Lessons**
+
+1. **Map a value object as plain columns while tests run on EF InMemory.** A complex property
+   works on Postgres and fails on the provider every test uses; columns with a computed,
+   ignored property work on both.
+2. **Seeding more of the cast ripples through every count.** Before adding teammates to the seed,
+   `grep` the tests for the team's size, the weather's positions and each moment's teammates, and
+   pick join dates that leave the other screens' mocks as they are.
+3. **A new tab is a width change on every teammate screen.** Measure the header at 320, 576 and
+   640 px when navigation grows, starting with the mock, which can overflow too.
+
+**Earlier lessons applied**
+
+- *Read the build's chunk table* (journey 1): the Offices code, its store, its HTTP client and its
+  cards, is all in the lazy `offices-page` chunk (14 kB). The initial bundle grew by 0.12 kB raw
+  (281.19 to 281.31 kB) for the route and the tab, and shrank by 0.03 kB in transfer.
+- *Bring the docs in line first* (journey 1, lesson 6): the header's departure was drawn in the
+  design system and the mocks before the app's styles changed.
+- *Keep the cast out of the rules* (journey 31): the seven are in the seed and in the Offices
+  fixture; the pins fixture keeps the thirteen, so only the navigation specs, which count the tabs,
+  changed.
+- *Check a design's names against the code* (journey 31, lesson 1): the contract holds only
+  `getOffices` until a journey calls the others, and the design now says so.
+
+**Progress:** journey 32 is 100 (from 0). Total: 85 (84.7, rounded; it was 81.9, shown as 82).
