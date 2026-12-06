@@ -14,8 +14,13 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export class EmptyState {
   readonly title = input.required<string>();
   readonly text = input.required<string>();
-  /** `error` draws a warning; `calendar` an empty calendar, as Moments does with nothing ahead. */
-  readonly tone = input<'error' | 'calendar'>('error');
+  /**
+   * `error` draws a warning; `calendar` an empty calendar, as Moments does with nothing ahead;
+   * `office` a building, as Offices does with no office yet.
+   */
+  readonly tone = input<'error' | 'calendar' | 'office'>('error');
+  /** `left` sets it under a screen's own heading, as Offices does with no office yet. */
+  readonly align = input<'center' | 'left'>('center');
   /** The title's heading level: 1 when it is the screen's heading, 2 under a screen's own. */
   readonly level = input<1 | 2>(1);
 }

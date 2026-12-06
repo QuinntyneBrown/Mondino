@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpOfficesApi, OFFICES_API, type Office, type OfficeView } from '@mondino/api';
-import { OfficeCard } from '@mondino/components';
+import { Button, EmptyState, OfficeCard, OfficePlaceholder, Skeleton } from '@mondino/components';
 import { officeCount, officesSummary } from '@mondino/domain';
 import { TeamStore } from '../team/team-store';
 import { OfficesStore } from './offices-store';
@@ -14,7 +14,7 @@ import { OfficesStore } from './offices-store';
  */
 @Component({
   selector: 'mo-offices-page',
-  imports: [OfficeCard],
+  imports: [Button, EmptyState, OfficeCard, OfficePlaceholder, Skeleton],
   providers: [OfficesStore, { provide: OFFICES_API, useClass: HttpOfficesApi }],
   templateUrl: './offices-page.html',
   styleUrl: './offices-page.scss',
@@ -30,6 +30,9 @@ export class OfficesPage {
     const read = this.store.offices();
     return read ? officesSummary(read.offices.length, read.inOfficeCount) : '';
   });
+
+  /** The placeholder cards drawn while the offices are read: three, as pages/offices/loading. */
+  protected readonly loadingCards = [1, 2, 3];
 
   /** Each office as its card draws it. */
   protected readonly views = computed(() =>

@@ -1,17 +1,61 @@
-<main id="main" class="page" tabindex="-1">
-  <div class="offices__head">
-    <div>
-      <h1>Offices</h1>
-      @if (store.state() === 'Ready') {
-        <p class="page__lead tnum">{{ summary() }}</p>
-      }
-    </div>
-  </div>
-  @if (store.state() === 'Ready') {
-    <div class="offices__list">
-      @for (office of views(); track office.id) {
-        <mo-office-card [office]="office" (teammateChosen)="choose($event)" />
-      }
-    </div>
+@switch (store.state()) {
+  @case ('Failed') {
+    <main id="main" class="message-page" tabindex="-1">
+      <mo-empty-state
+        title="The offices didn’t load"
+        text="We couldn’t reach Mondino. Check your connection and try again."
+      >
+        <button mo-button variant="primary" type="button" (click)="store.retry()">
+          <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+            <path d="M21 3v5h-5" />
+            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+            <path d="M8 16H3v5" />
+          </svg>
+          Try again
+        </button>
+      </mo-empty-state>
+    </main>
   }
-</main>
+  @case ('Ready') {
+    <main id="main" class="page" tabindex="-1">
+      <div class="offices__head">
+        <div>
+          <h1>Offices</h1>
+          <p class="page__lead tnum">{{ summary() }}</p>
+        </div>
+      </div>
+      @if (views().length === 0) {
+        <mo-empty-state
+          tone="office"
+          align="left"
+          [level]="2"
+          title="Add the places your team works from"
+          text="Each office gets its own clock, opening hours, local holidays and a five-day forecast."
+        />
+      } @else {
+        <div class="offices__list">
+          @for (office of views(); track office.id) {
+            <mo-office-card [office]="office" (teammateChosen)="choose($event)" />
+          }
+        </div>
+      }
+    </main>
+  }
+  @default {
+    <main id="main" class="page" tabindex="-1" aria-busy="true">
+      <div class="offices__head">
+        <div>
+          <h1>Offices</h1>
+          <mo-skeleton class="offices-loading__summary" shape="sized" />
+        </div>
+      </div>
+      <div class="offices__list" aria-label="Loading offices">
+        @for (card of loadingCards; track card) {
+          <mo-office-placeholder />
+        }
+      </div>
+      <p class="visually-hidden" role="status">Loading offices…</p>
+    </main>
+  }
+}

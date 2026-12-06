@@ -47,3 +47,4 @@ export * from './lib/filter-chips/filter-chips';
 export * from './lib/save-bar/save-bar';
 export * from './lib/switch/switch';
 export * from './lib/office-card/office-card';
+export * from './lib/office-placeholder/office-placeholder';
