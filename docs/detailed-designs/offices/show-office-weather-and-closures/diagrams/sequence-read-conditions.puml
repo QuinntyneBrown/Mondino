@@ -11,8 +11,8 @@ box "Backend — Mondino Application and Domain" #ECFDF3
   participant "OfficeConditionsReader" as reader
 end box
 box "Backend — Mondino Infrastructure" #FFF4E5
-  participant "CachedOfficeForecastSource" as cached
-  participant "OpenMeteoForecastSource" as source
+  participant "CachedWeatherSource" as cached
+  participant "OpenMeteoWeatherSource" as source
   participant "Holiday and event calendars" as calendars
 end box
 participant "Open-Meteo" as openmeteo
@@ -21,22 +21,24 @@ handler -> reader : ReadAsync(offices)
 reader -> reader : Distinct cities by WeatherPlaces.Of(latitude, longitude)
 loop each distinct city, in parallel
   reader -> cached : GetForecastAsync(rounded position)
-  alt fresh: read less than 15 minutes ago
+  alt fresh: read less than 15 minutes ago, for a pin or an office
     cached --> reader : OfficeForecast, source not called (L2-060)
   else miss, breaker closed
-    cached -> source : GetForecastAsync(position), 5 s timeout
-    source -> openmeteo : GET current and five daily values for the position only (L2-064)
+    cached -> source : GetAsync(position), 5 s timeout
+    source -> openmeteo : GET current and five daily values for the position only, timezone=auto (L2-064)
     openmeteo --> source : 200
-    source --> cached : OfficeForecast, conditions mapped by WeatherConditionMapper
+    source --> cached : CityWeather, conditions mapped by WeatherConditionMapper
+    note right of cached : The same entry gives a pin's\nweather now: one call (L2-060)
     cached --> reader : OfficeForecast
   else the source fails, times out or its breaker is open
     cached --> reader : An answer up to 3 hours old, or null (L2-049)
   end
 end
 loop each office
-  reader -> calendars : Holidays of the country and region; events near the city; today to 90 days (L2-061)
+  reader -> calendars : Holidays of the country; events near the city; today to 90 days (L2-061)
   note right : No street address, office name,\nteam or teammate is sent (L2-064)
   calendars --> reader : CalendarEntry list, or the last cached when failing
+  reader -> reader : Keep holidays that ClosesOffice(city): country, region, the city's own (ADR 0032)
   reader -> reader : Drop entries before today in the office's place; order by date
   alt forecast present
     reader -> reader : OfficeForecastDto, ForecastState Available

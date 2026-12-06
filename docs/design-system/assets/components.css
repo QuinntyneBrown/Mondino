@@ -1280,7 +1280,7 @@ code { font: var(--text-code); background: var(--color-bg-subtle); padding: 0 va
 .office__closures[open] summary .icon { rotate: 90deg; }
 .office__closures ul { display: flex; flex-direction: column; gap: var(--space-2); padding: 0 0 var(--space-2) var(--space-6); }
 .office__closures li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); font: var(--text-body-sm); }
-.office__closures time { flex: none; width: 5rem; font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; }
+.office__closures time { flex: none; width: var(--space-20); font-weight: var(--font-weight-medium); font-variant-numeric: tabular-nums; }
 .office__closures strong { font-weight: var(--font-weight-medium); }
 .office__closures li span:last-child { color: var(--color-fg-muted); }
 @media (min-width: 36rem) { .office { padding: var(--space-7); } .office__clock { font-size: var(--font-size-5xl); } }
@@ -1311,6 +1311,8 @@ code { font: var(--text-code); background: var(--color-bg-subtle); padding: 0 va
 .weather-now--pending { gap: var(--space-3); }
 .weather-now--pending .skeleton--avatar { width: var(--space-12); height: var(--space-12); }
 .weather-now--pending > div { display: flex; flex-direction: column; gap: var(--space-2); }
+.weather-now--pending .skeleton--num { width: var(--space-20); height: var(--space-7); }
+.weather-now--pending .skeleton--short { width: var(--space-24); height: var(--space-3); }
 
 /* Five days: high, low and the sky. */
 .forecast { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); }
@@ -1341,7 +1343,7 @@ code { font: var(--text-code); background: var(--color-bg-subtle); padding: 0 va
 .hours-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .hours-row .select-wrap { flex: 1 1 7rem; }
 .hours-row > span { font: var(--text-body-sm); color: var(--color-fg-muted); }
-@media (min-width: 36rem) { .dialog__panel--form { max-width: 33rem; } }
+@media (min-width: 36rem) { .dialog__panel--form { max-width: var(--layout-dialog-form-max); } }
 .dialog__panel--form .dialog__body { color: var(--color-fg-default); }
 .dialog__panel--form .dialog__lead { color: var(--color-fg-muted); }
 
@@ -1371,8 +1373,6 @@ fieldset.field > legend { padding: 0; margin-bottom: var(--space-1-5); }
 /* ---------- Offices pieces, as the admin draws them ------------------------------ */
 .badge--square { border-radius: var(--radius-md); }
 .office-status--sm { font: var(--text-caption); font-weight: var(--font-weight-medium); color: var(--color-fg-muted); }
-.weather-now--pending .skeleton--num { width: var(--space-20); height: var(--space-7); }
-.weather-now--pending .skeleton--short { width: var(--space-24); height: var(--space-3); }
 .forecast__rain { margin-top: var(--space-1); font: var(--text-caption); color: var(--color-fg-muted); }
 .forecast__rain--likely { color: var(--color-fg-default); font-weight: var(--font-weight-semibold); }
 .forecast--full li { padding: var(--space-3) 0; border-radius: var(--radius-lg); background: var(--color-bg-canvas); }

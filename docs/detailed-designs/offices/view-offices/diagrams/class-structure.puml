@@ -42,7 +42,7 @@ package "Mondino.Domain" {
     +Guid Id
     +string Name
     +string Colour
-    +Guid? OfficeId
+    +Guid? OfficeId {private set; set by the seed and tests only}
   }
 }
 package "Mondino.Application" {

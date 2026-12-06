@@ -35,9 +35,20 @@ package "Mondino.Domain" {
     +string Title
     +string Detail
     +DateOnly Date
+    +string? Region
+    +string? CityId
+    +bool BelongsTo(City)
+    +bool ClosesOffice(City)
+  }
+  class CityWeather <<value object>> {
+    +Weather Now
+    +OfficeForecast? Forecast
   }
 }
 package "Mondino.Application" {
+  interface IWeatherSource {
+    +Task<Weather?> GetCurrentAsync(Position, CancellationToken)
+  }
   interface IOfficeForecastSource {
     +Task<OfficeForecast?> GetForecastAsync(Position, CancellationToken)
   }
@@ -72,8 +83,16 @@ package "Mondino.Application" {
   }
 }
 package "Mondino.Infrastructure" {
-  class CachedOfficeForecastSource
-  class OpenMeteoForecastSource
+  class CachedWeatherSource {
+    one entry per rounded position
+    15 minutes fresh, 3 hours while failing
+  }
+  class OpenMeteoWeatherSource {
+    +Task<CityWeather?> GetAsync(Position, CancellationToken)
+  }
+  class MondinoCalendar {
+    calendar.json, holidays with a cityId
+  }
 }
 package "@mondino/components" {
   class WeatherNow <<component>>
@@ -81,14 +100,17 @@ package "@mondino/components" {
 }
 
 OfficeForecast "1" *-- "5" ForecastDay
-CachedOfficeForecastSource ..|> IOfficeForecastSource
-OpenMeteoForecastSource ..|> IOfficeForecastSource
-CachedOfficeForecastSource --> OpenMeteoForecastSource : decorates
+CityWeather o-- OfficeForecast
+CachedWeatherSource ..|> IWeatherSource
+CachedWeatherSource ..|> IOfficeForecastSource
+CachedWeatherSource --> OpenMeteoWeatherSource : decorates, one call per city
+OpenMeteoWeatherSource ..> CityWeather : answers
+MondinoCalendar ..> CalendarEntry : a city's own holidays
 OfficeConditionsReader --> IOfficeForecastSource
 OfficeConditionsReader --> IHolidayCalendar
 OfficeConditionsReader --> IEventCalendar
 OfficeConditionsReader ..> OfficeForecastDto : builds
-OfficeConditionsReader ..> OfficeClosureDto : builds from CalendarEntry
+OfficeConditionsReader ..> OfficeClosureDto : builds from CalendarEntry.ClosesOffice
 OfficeConditionsReader ..> ForecastState
 WeatherNow ..> OfficeForecastDto : renders now
 Forecast ..> OfficeForecastDto : renders days

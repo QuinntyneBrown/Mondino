@@ -384,6 +384,30 @@
       "bg": "--color-bg-canvas",
       "min": 3,
       "note": "the globe’s outline against the page"
+    },
+    {
+      "fg": "--color-fg-people",
+      "bg": "--color-people-subtle",
+      "min": 4.5,
+      "note": "“Your office” and “New” badges on an office card; the city icon in the chosen city of “Add an office”"
+    },
+    {
+      "fg": "--color-fg-default",
+      "bg": "--color-people-subtle",
+      "min": 4.5,
+      "note": "the chosen city’s name in “Add an office”"
+    },
+    {
+      "fg": "--color-fg-muted",
+      "bg": "--color-people-subtle",
+      "min": 4.5,
+      "note": "the chosen city’s region and country in “Add an office”"
+    },
+    {
+      "fg": "--color-warning-icon",
+      "bg": "--color-bg-surface",
+      "min": 3,
+      "note": "the ring around the “Closing soon” dot on an office card, which tells it from Open by more than colour"
     }
   ]
 }
