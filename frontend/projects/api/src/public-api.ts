@@ -28,3 +28,5 @@ export * from './lib/pins/ribbon';
 export * from './lib/settings/settings-store';
 export * from './lib/profile/profile';
 export * from './lib/profile/http-profile-api';
+export * from './lib/offices/office';
+export * from './lib/offices/http-offices-api';

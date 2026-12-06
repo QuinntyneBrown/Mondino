@@ -29,3 +29,8 @@
     padding-top: var(--space-10);
   }
 }
+.page__lead {
+  margin-top: var(--space-1);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
