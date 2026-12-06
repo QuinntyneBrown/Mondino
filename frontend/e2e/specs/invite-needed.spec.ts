@@ -12,7 +12,7 @@ const text =
   'Mondino teams are invite-only, and you aren’t on one yet. Ask a teammate to send you their team’s link — it opens straight onto the globe.';
 
 test.describe('Invite Needed', () => {
-  for (const address of ['/globe', '/team', '/moments', '/profile']) {
+  for (const address of ['/globe', '/team', '/offices', '/moments', '/profile']) {
     test(`${address} on no team says an invite link is needed, in place`, async ({
       inviteNeededPage,
     }) => {

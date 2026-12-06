@@ -26,8 +26,8 @@ import { TeamStore } from './team-store';
 import { Toaster } from './toaster';
 
 /**
- * The teammate screens' shell: the header the mocks draw over Globe, Team, Moments and Profile &
- * Settings, the screen under it, and the team they share, read once and released when the
+ * The teammate screens' shell: the header the mocks draw over Globe, Team, Offices, Moments and
+ * Profile & Settings, the screen under it, and the team they share, read once and released when the
  * teammate leaves them (view-week-around-the-world). Globe, Team, Moments and Profile & Settings
  * are its children; "Invite teammate" opens the invite dialog.
  */
@@ -61,6 +61,7 @@ export class TeamShell {
   protected readonly navigation = [
     { path: '/globe', label: 'Globe' },
     { path: '/team', label: 'Team' },
+    { path: '/offices', label: 'Offices' },
     { path: '/moments', label: 'Moments' },
   ];
 

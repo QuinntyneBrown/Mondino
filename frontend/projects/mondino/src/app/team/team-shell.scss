@@ -57,17 +57,20 @@
     padding: 0 var(--space-4);
   }
 }
-@media (max-width: bp.$header-tight - 0.01rem) {
+// Until 640 px the tabs share one row with the wordmark, "Invite teammate" and the avatar.
+@media (min-width: bp.$sm) and (max-width: bp.$stage - 0.01rem) {
   .segmented__option {
-    padding: 0 var(--space-2);
+    padding: 0 var(--space-3);
   }
 }
-@media (max-width: bp.$header-tighter - 0.01rem) {
+// Under 576 px the tabs share the header's second row equally (L2-038).
+@media (max-width: bp.$sm - 0.01rem) {
   .segmented__option {
-    padding: 0 var(--space-1-5);
-    font-size: var(--font-size-xs);
+    flex: 1 1 0;
+    padding: 0 var(--space-1);
   }
 }
+
 // The toasts, over whichever screen is shown, above the bottom of the window.
 .toast-region {
   position: fixed;

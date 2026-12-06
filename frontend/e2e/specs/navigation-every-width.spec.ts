@@ -1,6 +1,6 @@
 // Acceptance Test
 // Traces to: L2-038, L2-037
-// Description: The header carries Globe, Team, Moments, "Invite teammate" and the viewer's avatar on every teammate screen with the current one marked; the mark alone under 576 px and the wordmark from 576 px, "Invite teammate" an icon under 768 px, every target 44 px and nothing cut off from 320 px; the screens before a team carry the wordmark and no navigation; an address opened, reloaded or gone back to shows its screen
+// Description: The header carries Globe, Team, Offices, Moments, "Invite teammate" and the viewer's avatar on every teammate screen with the current one marked; the mark alone under 576 px and the wordmark from 576 px, "Invite teammate" an icon under 768 px, every target 44 px and nothing cut off from 320 px; the screens before a team carry the wordmark and no navigation; an address opened, reloaded or gone back to shows its screen
 
 import { expect, test } from '../fixtures/test';
 import { NORTHWIND_INVITE, northwindInvite } from '../fixtures/invites';
@@ -21,15 +21,15 @@ test.describe('Navigation at every width', () => {
       api.answer('GET', NORTHWIND_ME, sofiaProfile());
     });
 
-    test('every teammate screen offers Globe, Team, Moments, "Invite teammate" and the viewer’s avatar, the one shown marked current; the back button and a reload keep to the screen', async ({
+    test('every teammate screen offers Globe, Team, Offices, Moments, "Invite teammate" and the viewer’s avatar, the one shown marked current; the back button and a reload keep to the screen', async ({
       appHeader,
       page,
     }) => {
       // Given Sofia opens the Team screen's address directly
       await page.goto('/team');
 
-      // Then the header offers the three screens, "Invite teammate" and her avatar, with Team current
-      await expect(appHeader.navigationLinks).toHaveText(['Globe', 'Team', 'Moments']);
+      // Then the header offers the four screens, "Invite teammate" and her avatar, with Team current
+      await expect(appHeader.navigationLinks).toHaveText(['Globe', 'Team', 'Offices', 'Moments']);
       await expect(appHeader.inviteTeammate).toBeVisible();
       await expect(appHeader.profile).toHaveText('SB');
       await expect(appHeader.currentScreen).toHaveText('Team');
@@ -88,6 +88,7 @@ test.describe('Navigation at every width', () => {
         await expect(appHeader.navigationLinks, `${width} px`).toHaveText([
           'Globe',
           'Team',
+          'Offices',
           'Moments',
         ]);
         for (const control of await appHeader.controls.all()) {
