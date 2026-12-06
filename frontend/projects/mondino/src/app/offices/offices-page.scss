@@ -34,3 +34,9 @@
   font: var(--text-body-sm);
   color: var(--color-fg-muted);
 }
+.offices__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: var(--space-8);
+}

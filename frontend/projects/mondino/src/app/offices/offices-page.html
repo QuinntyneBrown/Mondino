@@ -7,4 +7,11 @@
       }
     </div>
   </div>
+  @if (store.state() === 'Ready') {
+    <div class="offices__list">
+      @for (office of views(); track office.id) {
+        <mo-office-card [office]="office" (teammateChosen)="choose($event)" />
+      }
+    </div>
+  }
 </main>

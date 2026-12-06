@@ -30,3 +30,4 @@ export * from './lib/profile/profile';
 export * from './lib/profile/http-profile-api';
 export * from './lib/offices/office';
 export * from './lib/offices/http-offices-api';
+export * from './lib/offices/office-view';
