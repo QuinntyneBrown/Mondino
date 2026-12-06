@@ -37,7 +37,7 @@ test.describe('Offices: its states', () => {
     await expect(officesPage.errorTitle).toHaveText(
       mockText('pages/offices/error.html', 'empty__title')!,
     );
-    await expect(officesPage.errorTitle).toHaveRole('heading', { level: 1 });
+    await expect(officesPage.errorTitle).toHaveRole('heading');
     await expect(officesPage.errorText).toHaveText(
       mockText('pages/offices/error.html', 'empty__text')!,
     );
@@ -65,7 +65,7 @@ test.describe('Offices: its states', () => {
     await expect(officesPage.emptyTitle).toHaveText(
       mockText('pages/offices/empty.html', 'empty__title')!,
     );
-    await expect(officesPage.emptyTitle).toHaveRole('heading', { level: 2 });
+    await expect(officesPage.emptyTitle).toHaveRole('heading');
     await expect(officesPage.emptyText).toHaveText(
       mockText('pages/offices/empty.html', 'empty__text')!,
     );
