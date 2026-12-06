@@ -29,7 +29,7 @@ public sealed class WeatherSourceTests
         Assert.Equal("fog", luca.GetProperty("weather").GetProperty("condition").GetString());
 
         // And the source was asked once per city, for the current reading at a rounded position and nothing else
-        Assert.Equal(12, api.OpenMeteo.Requests.Count);
+        Assert.Equal(14, api.OpenMeteo.Requests.Count);
         var milan = api.OpenMeteo.Requests.Single(request => request.RequestUri!.Query.Contains("latitude=45.46", StringComparison.Ordinal));
         Assert.Equal(
             "https://api.open-meteo.com/v1/forecast?latitude=45.46&longitude=9.19&current=temperature_2m,weather_code,wind_speed_10m",
@@ -53,7 +53,7 @@ public sealed class WeatherSourceTests
         using var client = api.CreateSecureClient();
         var sofia = await api.JoinNorthwindAsync(client);
         await PinsAsync(client, sofia);
-        Assert.Equal(12, api.OpenMeteo.Requests.Count);
+        Assert.Equal(14, api.OpenMeteo.Requests.Count);
 
         // When Marco, also in Milan, reads them 14 minutes later
         api.Time.Advance(TimeSpan.FromMinutes(14));
@@ -61,12 +61,12 @@ public sealed class WeatherSourceTests
         await PinsAsync(client, marco);
 
         // Then the source is not called again: not for the lookup, nor for any city
-        Assert.Equal(12, api.OpenMeteo.Requests.Count);
+        Assert.Equal(14, api.OpenMeteo.Requests.Count);
 
         // And at 15 minutes every city is asked for again
         api.Time.Advance(TimeSpan.FromMinutes(1));
         await PinsAsync(client, marco);
-        Assert.Equal(24, api.OpenMeteo.Requests.Count);
+        Assert.Equal(28, api.OpenMeteo.Requests.Count);
     }
 
     [Fact]
@@ -81,12 +81,12 @@ public sealed class WeatherSourceTests
 
         // When Sofia reads the team's pins and 5 seconds pass
         var reading = PinsAsync(client, sofia);
-        await api.OpenMeteo.WaitForRequestsAsync(12);
+        await api.OpenMeteo.WaitForRequestsAsync(14);
         api.Time.Advance(TimeSpan.FromSeconds(5));
         var pins = await reading;
 
         // Then every pin is there, with its time zone and its weather unavailable
-        Assert.Equal(13, pins.Count);
+        Assert.Equal(20, pins.Count);
         Assert.All(pins, pin =>
         {
             Assert.Equal("Unavailable", pin.GetProperty("weatherState").GetString());
@@ -113,7 +113,7 @@ public sealed class WeatherSourceTests
         pins = await PinsAsync(client, sofia);
 
         // Then the source was asked again, and the weather is back
-        Assert.Equal(asked + 12, api.OpenMeteo.Requests.Count);
+        Assert.Equal(asked + 14, api.OpenMeteo.Requests.Count);
         Assert.All(pins, pin => Assert.Equal("Available", pin.GetProperty("weatherState").GetString()));
     }
 

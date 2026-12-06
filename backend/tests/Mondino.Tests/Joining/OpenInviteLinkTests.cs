@@ -16,7 +16,7 @@ public sealed class OpenInviteLinkTests
     [Fact]
     public async Task A_valid_invite_link_answers_the_teams_name_count_and_a_bare_position_for_each_teammate()
     {
-        // Given Northwind, seeded with its twelve teammates
+        // Given Northwind, seeded with its nineteen teammates
         await using var api = new MondinoApi();
         await api.SeedAsync();
         using var client = api.CreateClient();
@@ -24,15 +24,15 @@ public sealed class OpenInviteLinkTests
         // When its invite link is opened
         using var response = await client.GetAsync(Northwind);
 
-        // Then the answer names the team, counts twelve and carries twelve bare positions
+        // Then the answer names the team, counts nineteen and carries nineteen bare positions
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var invite = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var root = invite.RootElement;
         Assert.Equal("Northwind", root.GetProperty("teamName").GetString());
-        Assert.Equal(12, root.GetProperty("teammateCount").GetInt32());
+        Assert.Equal(19, root.GetProperty("teammateCount").GetInt32());
         Assert.False(root.GetProperty("alreadyJoined").GetBoolean());
         var positions = root.GetProperty("positions").EnumerateArray().ToList();
-        Assert.Equal(12, positions.Count);
+        Assert.Equal(19, positions.Count);
         Assert.All(positions, position => Assert.Equal(
             ["latitude", "longitude"],
             position.EnumerateObject().Select(property => property.Name).Order()));
@@ -165,11 +165,11 @@ public sealed class OpenInviteLinkTests
 
         // Then it sees the Join screen's answer, as anyone would
         Assert.False(invite.GetProperty("alreadyJoined").GetBoolean());
-        Assert.Equal(12, invite.GetProperty("positions").GetArrayLength());
+        Assert.Equal(19, invite.GetProperty("positions").GetArrayLength());
     }
 
     [Fact]
-    public async Task Seeding_twice_leaves_one_Northwind_with_its_twelve_teammates()
+    public async Task Seeding_twice_leaves_one_Northwind_with_its_nineteen_teammates()
     {
         // Given the seed has run once
         await using var api = new MondinoApi();
@@ -178,10 +178,10 @@ public sealed class OpenInviteLinkTests
         // When it runs again
         await api.SeedAsync();
 
-        // Then Northwind still counts twelve teammates
+        // Then Northwind still counts nineteen teammates
         using var client = api.CreateClient();
         var invite = await client.GetFromJsonAsync<JsonElement>(Northwind);
-        Assert.Equal(12, invite.GetProperty("teammateCount").GetInt32());
-        Assert.Equal(12, invite.GetProperty("positions").GetArrayLength());
+        Assert.Equal(19, invite.GetProperty("teammateCount").GetInt32());
+        Assert.Equal(19, invite.GetProperty("positions").GetArrayLength());
     }
 }

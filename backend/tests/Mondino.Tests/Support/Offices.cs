@@ -76,4 +76,12 @@ public static class Offices
         database.Entry(teammate).Property(t => t.OfficeId).CurrentValue = officeId;
         await database.SaveChangesAsync(CancellationToken.None);
     }
+
+    /// <summary>The id of the team's office of that name.</summary>
+    public static async Task<Guid> OfficeIdAsync(this MondinoApi api, Guid teamId, string name)
+    {
+        await using var scope = api.Services.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        return await database.Offices.Where(o => o.TeamId == teamId && o.Name == name).Select(o => o.Id).SingleAsync();
+    }
 }

@@ -259,7 +259,7 @@ public class MondinoApi : WebApplicationFactory<Program>
         return Telemetry.Points;
     }
 
-    /// <summary>Runs the seed, as `Mondino.Cli seed` does: Northwind and its twelve teammates.</summary>
+    /// <summary>Runs the seed, as `Mondino.Cli seed` does: Northwind, its nineteen teammates and its three offices.</summary>
     public async Task SeedAsync()
     {
         await using var scope = Services.CreateAsyncScope();

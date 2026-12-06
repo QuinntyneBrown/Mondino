@@ -15,7 +15,7 @@ public sealed class PinWeatherTests
     [Fact]
     public async Task Each_pin_carries_its_citys_weather_and_the_source_is_asked_once_per_city()
     {
-        // Given the weather source reports 13 °C and fog for Milan, and Sofia and Luca both live there
+        // Given the weather source reports 13 °C and fog for Milan, and Sofia, Luca and Giulia live there
         await using var api = new MondinoApi();
         await api.SeedAsync();
         api.Weather.ReportsEverywhere(20, WeatherCondition.Cloudy);
@@ -27,9 +27,9 @@ public sealed class PinWeatherTests
         // When she reads the team's pins
         var pins = await PinsAsync(client, sofia);
 
-        // Then each of the two Milan pins carries 13 °C and fog, available
+        // Then each of the three Milan pins carries 13 °C and fog, available
         var milan = pins.Where(pin => pin.GetProperty("cityName").GetString() == "Milan").ToList();
-        Assert.Equal(2, milan.Count);
+        Assert.Equal(3, milan.Count);
         foreach (var pin in milan)
         {
             Assert.Equal("Available", pin.GetProperty("weatherState").GetString());
@@ -40,8 +40,8 @@ public sealed class PinWeatherTests
         var tomas = pins.Single(pin => pin.GetProperty("cityName").GetString() == "Mexico City");
         Assert.Equal("partly-cloudy", tomas.GetProperty("weather").GetProperty("condition").GetString());
 
-        // And the source was asked once for each of the twelve cities, by its position alone
-        Assert.Equal(12, api.Weather.Asked.Count);
+        // And the source was asked once for each of the fourteen cities, by its position alone
+        Assert.Equal(14, api.Weather.Asked.Count);
         Assert.Single(api.Weather.Asked, position => Math.Round(position.Latitude, 2) == 45.46);
     }
 

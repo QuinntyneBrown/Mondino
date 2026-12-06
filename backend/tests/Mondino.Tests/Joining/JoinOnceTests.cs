@@ -36,7 +36,7 @@ public sealed class JoinOnceTests
         Assert.Equal(ids[0], ids[1]);
 
         // And the team has exactly one more teammate
-        Assert.Equal(13, await api.TeammateCountAsync("northwind-7Kq2"));
+        Assert.Equal(20, await api.TeammateCountAsync("northwind-7Kq2"));
         foreach (var response in responses)
         {
             response.Dispose();
@@ -61,7 +61,7 @@ public sealed class JoinOnceTests
             (await first.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("teammateId").GetGuid(),
             (await again.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("teammateId").GetGuid());
         Assert.Contains(again.Headers.GetValues("Set-Cookie"), cookie => cookie.StartsWith("__Host-mondino-session=", StringComparison.Ordinal));
-        Assert.Equal(13, await api.TeammateCountAsync("northwind-7Kq2"));
+        Assert.Equal(20, await api.TeammateCountAsync("northwind-7Kq2"));
     }
 
     [Fact]
@@ -154,7 +154,7 @@ public sealed class JoinOnceTests
         Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
         Assert.True(response.Headers.RetryAfter?.Delta > TimeSpan.Zero);
         Assert.Equal("rate_limited", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
-        Assert.Equal(17, await api.TeammateCountAsync("northwind-7Kq2"));
+        Assert.Equal(24, await api.TeammateCountAsync("northwind-7Kq2"));
     }
 
     private static object Sofia(Guid joinRequestId) => new

@@ -23,14 +23,14 @@ public sealed class TeamScopeTests
         using var request = sofia.Request(HttpMethod.Get, $"/api/teams/{sofia.TeamId}/pins");
         using var response = await client.SendAsync(request);
 
-        // Then she is answered with her team and its thirteen pins, hers marked as the viewer's
+        // Then she is answered with her team and its twenty pins, hers marked as the viewer's
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal(sofia.TeamId, body.RootElement.GetProperty("teamId").GetGuid());
         Assert.Equal("Northwind", body.RootElement.GetProperty("teamName").GetString());
         Assert.Equal(sofia.TeammateId, body.RootElement.GetProperty("viewerTeammateId").GetGuid());
         var pins = body.RootElement.GetProperty("pins").EnumerateArray().ToList();
-        Assert.Equal(13, pins.Count);
+        Assert.Equal(20, pins.Count);
         var own = Assert.Single(pins, pin => pin.GetProperty("isViewer").GetBoolean());
         Assert.Equal(sofia.TeammateId, own.GetProperty("teammateId").GetGuid());
     }

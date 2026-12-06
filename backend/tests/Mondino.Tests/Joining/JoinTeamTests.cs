@@ -17,7 +17,7 @@ public sealed class JoinTeamTests
     [Fact]
     public async Task Joining_with_a_found_postal_code_adds_a_teammate_at_the_city_and_issues_the_session()
     {
-        // Given Northwind's twelve teammates, and a source that knows 20121 in Italy is in Milan
+        // Given Northwind's nineteen teammates, and a source that knows 20121 in Italy is in Milan
         await using var api = new MondinoApi();
         await api.SeedAsync();
         api.PostalCodes.Knows("IT", "20121", KnownCities.Milan);
@@ -42,9 +42,9 @@ public sealed class JoinTeamTests
         Assert.Equal(4, teammateId.Version);
         Assert.DoesNotContain("20121", body, StringComparison.Ordinal);
 
-        // And Northwind has thirteen teammates, Sofia at Milan with the first teammate colour free
+        // And Northwind has twenty teammates, Sofia at Milan with the first teammate colour free
         var sofia = await api.TeammateAsync(teammateId);
-        Assert.Equal(13, await api.TeammateCountAsync("northwind-7Kq2"));
+        Assert.Equal(20, await api.TeammateCountAsync("northwind-7Kq2"));
         Assert.Equal(teamId, sofia.TeamId);
         Assert.Equal("Sofia Bianchi", sofia.Name);
         Assert.Equal("Milan", sofia.City.Name);
@@ -148,7 +148,7 @@ public sealed class JoinTeamTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         Assert.Equal("validation_failed", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
-        Assert.Equal(12, await api.TeammateCountAsync("northwind-7Kq2"));
+        Assert.Equal(19, await api.TeammateCountAsync("northwind-7Kq2"));
         Assert.False(response.Headers.Contains("Set-Cookie"));
     }
 
@@ -219,7 +219,7 @@ public sealed class JoinTeamTests
 
         Assert.Equal(status, response.StatusCode);
         Assert.Equal(code, (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
-        Assert.Equal(12, await api.TeammateCountAsync("northwind-7Kq2"));
+        Assert.Equal(19, await api.TeammateCountAsync("northwind-7Kq2"));
     }
 
     [Theory]
@@ -246,7 +246,7 @@ public sealed class JoinTeamTests
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal("cross_site_request", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
         Assert.False(response.Headers.Contains("Set-Cookie"));
-        Assert.Equal(12, await api.TeammateCountAsync("northwind-7Kq2"));
+        Assert.Equal(19, await api.TeammateCountAsync("northwind-7Kq2"));
     }
 
     [Fact]
