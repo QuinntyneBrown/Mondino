@@ -123,6 +123,13 @@ public sealed class Teammate
         CityId = city.Id;
     }
 
+    /// <summary>
+    /// The office the teammate works from, or null for a teammate who works from none (L2-058). How
+    /// a teammate says which office they work from is not designed yet, so nothing in the product
+    /// sets it: the seed and the tests set it through EF Core's change tracker (docs/adr/0032).
+    /// </summary>
+    public Guid? OfficeId { get; private set; }
+
     /// <summary>The first character of up to the first two words of the name: "Liam O’Connor" is "LO".</summary>
     public string Initials => TeammateInitials.Of(Name);
 }

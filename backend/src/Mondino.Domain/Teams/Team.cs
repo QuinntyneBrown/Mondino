@@ -1,9 +1,12 @@
+using Mondino.Domain.Offices;
+
 namespace Mondino.Domain.Teams;
 
-/// <summary>A team: its name, its invite link's token and its teammates.</summary>
+/// <summary>A team: its name, its invite link's token, its teammates and its offices.</summary>
 public sealed class Team
 {
     private readonly List<Teammate> teammates = [];
+    private readonly List<Office> offices = [];
 
     private Team()
     {
@@ -40,6 +43,9 @@ public sealed class Team
     public const int MaxTeammates = 500;
 
     public IReadOnlyList<Teammate> Teammates => teammates;
+
+    /// <summary>The places the team works from, read in the order they were added (L2-058).</summary>
+    public IReadOnlyList<Office> Offices => offices;
 
     public Teammate Add(Guid id, string name, string colour, City city, DateTimeOffset joinedAt)
     {

@@ -22,6 +22,51 @@ namespace Mondino.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Mondino.Domain.Offices.Office", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<TimeOnly>("ClosesAt")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<int>("Desks")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsHeadquarters")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<TimeOnly>("OpensAt")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<string>("StreetAddress")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CityId");
+
+                    b.HasIndex("TeamId", "AddedAt");
+
+                    b.ToTable("Offices");
+                });
+
             modelBuilder.Entity("Mondino.Domain.SignIn.SignInLink", b =>
                 {
                     b.Property<Guid>("Id")
@@ -173,6 +218,9 @@ namespace Mondino.Infrastructure.Persistence.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("character varying(60)");
 
+                    b.Property<Guid?>("OfficeId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("PostalCode")
                         .HasMaxLength(12)
                         .HasColumnType("character varying(12)");
@@ -197,12 +245,31 @@ namespace Mondino.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("EmailFingerprint");
 
+                    b.HasIndex("OfficeId");
+
                     b.HasIndex("TeamId", "JoinRequestId")
                         .IsUnique();
 
                     b.HasIndex("TeamId", "JoinedAt");
 
                     b.ToTable("Teammates");
+                });
+
+            modelBuilder.Entity("Mondino.Domain.Offices.Office", b =>
+                {
+                    b.HasOne("Mondino.Domain.Teams.City", "City")
+                        .WithMany()
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Mondino.Domain.Teams.Team", null)
+                        .WithMany("Offices")
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("City");
                 });
 
             modelBuilder.Entity("Mondino.Domain.Teams.Teammate", b =>
@@ -212,6 +279,11 @@ namespace Mondino.Infrastructure.Persistence.Migrations
                         .HasForeignKey("CityId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("Mondino.Domain.Offices.Office", null)
+                        .WithMany()
+                        .HasForeignKey("OfficeId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("Mondino.Domain.Teams.Team", null)
                         .WithMany("Teammates")
@@ -224,6 +296,8 @@ namespace Mondino.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Mondino.Domain.Teams.Team", b =>
                 {
+                    b.Navigation("Offices");
+
                     b.Navigation("Teammates");
                 });
 #pragma warning restore 612, 618
