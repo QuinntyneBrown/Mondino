@@ -1,0 +1,24 @@
+// An office's status in words, with a dot (docs/design-system/components/office-status): muted
+// when closed, leaf when open, sun ringed in deep sun when closing soon.
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  color: var(--color-fg-default);
+  font: var(--text-label);
+  white-space: nowrap;
+}
+:host::before {
+  content: '';
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-fg-muted);
+}
+:host(.office-status--open)::before {
+  background: var(--color-working);
+}
+:host(.office-status--closing)::before {
+  background: var(--color-moment);
+  box-shadow: 0 0 0 var(--border-width-hairline) var(--color-warning-icon);
+}

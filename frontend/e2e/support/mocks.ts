@@ -426,3 +426,38 @@ export function mockBanner(path: string): {
     icons: [...banner[0].matchAll(/<svg[\s\S]*?<\/svg>/g)].map(([svg]) => shapesOf(svg)),
   };
 }
+
+/** An office's time as a mock draws its card's second column. */
+export interface MockOfficeTime {
+  name: string;
+  clock: string;
+  day: string;
+  /** The status in words: "Open", "Closing soon", "Closed", "Closed today". */
+  status: string;
+  /** The status's modifier: "office-status--open", "office-status--closing", "office-status--closed". */
+  statusClass: string;
+  hours: string;
+}
+
+/** Each office's time in a mock, in the order of its cards. */
+export function mockOfficeTimes(path: string): MockOfficeTime[] {
+  return mockMarkup(path)
+    .split('<section class="office"')
+    .slice(1)
+    .map((card) => {
+      const status = /<span class="office-status (office-status--[\w-]+)">([^<]*)<\/span>/.exec(
+        card,
+      );
+      const hours = /<p class="office__hours">[\s\S]*?<\/span><span>([^<]*)<\/span><\/p>/.exec(
+        card,
+      );
+      return {
+        name: textOf(card, 'office__name') ?? '',
+        clock: textOf(card, 'office__clock') ?? '',
+        day: textOf(card, 'office__day') ?? '',
+        status: status?.[2] ?? '',
+        statusClass: status?.[1] ?? '',
+        hours: hours?.[1] ?? '',
+      };
+    });
+}
