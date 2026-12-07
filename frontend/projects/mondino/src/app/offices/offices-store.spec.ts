@@ -27,6 +27,7 @@ function office(name: string): Office {
     isHeadquarters: false,
     isViewers: false,
     teammates: [],
+    closures: [],
   };
 }
 

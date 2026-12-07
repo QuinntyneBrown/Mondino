@@ -15,6 +15,7 @@ export * from './lib/time/time-zone-name';
 export * from './lib/time/status';
 export * from './lib/time/clock-format';
 export * from './lib/time/offset';
+export * from './lib/time/office-status';
 export * from './lib/time/overlap';
 export * from './lib/pins/first-name';
 export * from './lib/pins/teammate-panel-view';
