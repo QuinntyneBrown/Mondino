@@ -1,5 +1,5 @@
 // Acceptance Test
-// Traces to: L2-043
+// Traces to: L2-043, L2-063
 // Description: A teammate reads only their own team: no session is 401, another team is 404 like no team, a left teammate's session is 401
 
 using System.Net;
@@ -23,14 +23,14 @@ public sealed class TeamScopeTests
         using var request = sofia.Request(HttpMethod.Get, $"/api/teams/{sofia.TeamId}/pins");
         using var response = await client.SendAsync(request);
 
-        // Then she is answered with her team and its thirteen pins, hers marked as the viewer's
+        // Then she is answered with her team and its twenty pins, hers marked as the viewer's
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal(sofia.TeamId, body.RootElement.GetProperty("teamId").GetGuid());
         Assert.Equal("Northwind", body.RootElement.GetProperty("teamName").GetString());
         Assert.Equal(sofia.TeammateId, body.RootElement.GetProperty("viewerTeammateId").GetGuid());
         var pins = body.RootElement.GetProperty("pins").EnumerateArray().ToList();
-        Assert.Equal(13, pins.Count);
+        Assert.Equal(20, pins.Count);
         var own = Assert.Single(pins, pin => pin.GetProperty("isViewer").GetBoolean());
         Assert.Equal(sofia.TeammateId, own.GetProperty("teammateId").GetGuid());
     }
@@ -38,6 +38,7 @@ public sealed class TeamScopeTests
     [Theory]
     [InlineData("pins")]
     [InlineData("me")]
+    [InlineData("offices")]
     public async Task A_request_for_a_teams_data_with_no_session_is_refused_with_401_and_carries_no_team_data(string what)
     {
         // Given Northwind and a browser with no session
@@ -61,6 +62,7 @@ public sealed class TeamScopeTests
     [InlineData("pins")]
     [InlineData("me")]
     [InlineData("moments")]
+    [InlineData("offices")]
     public async Task A_teammate_of_another_team_is_answered_404_as_for_a_team_that_does_not_exist(string what)
     {
         // Given Sofia in Northwind, and Liam who made Southwind

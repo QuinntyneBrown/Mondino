@@ -42,9 +42,9 @@ public sealed class TeamMomentsTests
     }
 
     [Fact]
-    public async Task The_Italian_Grand_Prix_weekend_and_its_ticket_sale_belong_to_Milan_and_not_to_Austin()
+    public async Task The_Italian_Grand_Prix_weekend_and_its_ticket_sale_belong_to_Italy_and_not_to_Austin()
     {
-        // Given Sofia and Luca live in Milan and Jordan in Austin, and the Italian Grand Prix's
+        // Given Sofia, Luca and Giulia live in Milan, Marco and Chiara in Rome and Jordan in Austin, and the Italian Grand Prix's
         // calendar has its tickets going on sale on 12 November and a race weekend on 30 November
         await using var api = new MondinoApi();
         await api.SeedAsync();
@@ -56,16 +56,16 @@ public sealed class TeamMomentsTests
         // When Sofia reads the team's moments
         var moments = await MomentsAsync(client, sofia);
 
-        // Then both are Formula 1 moments for each teammate in Milan, each naming its teammate,
+        // Then both are Formula 1 moments for each teammate in Italy, each naming its teammate,
         // in date order, and for no one in Austin
         Assert.All(moments, moment => Assert.Equal("formula-1", moment.GetProperty("kind").GetString()));
-        Assert.All(moments, moment => Assert.Equal("Milan", moment.GetProperty("cityName").GetString()));
+        Assert.All(moments, moment => Assert.Matches("^(Milan|Rome)$", moment.GetProperty("cityName").GetString()));
         Assert.Equal(
-            ["Monza tickets on sale", "Monza tickets on sale", "Italian Grand Prix", "Italian Grand Prix"],
+            [.. Enumerable.Repeat("Monza tickets on sale", 5), .. Enumerable.Repeat("Italian Grand Prix", 5)],
             moments.Select(moment => moment.GetProperty("title").GetString()));
         var tickets = moments.Where(moment => moment.GetProperty("date").GetString() == "2025-11-12").ToList();
         Assert.Equal(
-            ["Luca Ferri", "Sofia Bianchi"],
+            ["Chiara De Luca", "Giulia Romano", "Luca Ferri", "Marco Conti", "Sofia Bianchi"],
             tickets.Select(moment => moment.GetProperty("teammateName").GetString()).Order(StringComparer.Ordinal));
         Assert.Contains(tickets, moment => moment.GetProperty("teammateId").GetGuid() == sofia.TeammateId);
         Assert.DoesNotContain(moments, moment => moment.GetProperty("teammateName").GetString() == "Jordan Lee");
@@ -86,10 +86,11 @@ public sealed class TeamMomentsTests
         // When the moments are read
         var moments = await MomentsAsync(client, mira);
 
-        // Then it is a sport moment for the teammates in Mississauga and Toronto, and not in Ottawa
+        // Then it is a sport moment for the teammates in Mississauga and Toronto (Theo and the
+        // seed's four at the Toronto office), and not in Ottawa
         Assert.All(moments, moment => Assert.Equal("sport", moment.GetProperty("kind").GetString()));
         Assert.Equal(
-            ["Mira Shah", "Theo Grant"],
+            ["Daniel Okoro", "Ethan Clarke", "Maya Singh", "Mira Shah", "Olivia Tremblay", "Theo Grant"],
             moments.Select(moment => moment.GetProperty("teammateName").GetString()).Order(StringComparer.Ordinal));
     }
 
@@ -109,7 +110,7 @@ public sealed class TeamMomentsTests
 
         // Then it belongs to each teammate in Milan, and to no one in Rome
         Assert.Equal(
-            ["Luca Ferri", "Sofia Bianchi"],
+            ["Giulia Romano", "Luca Ferri", "Sofia Bianchi"],
             moments.Select(moment => moment.GetProperty("teammateName").GetString()).Order(StringComparer.Ordinal));
     }
 
@@ -172,13 +173,13 @@ public sealed class TeamMomentsTests
         var moments = await MomentsAsync(client, sofia);
 
         // Then the read succeeds with the race calendar's moments
-        Assert.Equal(["Monza tickets on sale", "Monza tickets on sale"], moments.Select(moment => moment.GetProperty("title").GetString()));
+        Assert.Equal(Enumerable.Repeat("Monza tickets on sale", 5), moments.Select(moment => moment.GetProperty("title").GetString()));
     }
 
     [Fact]
     public async Task Each_calendar_is_asked_once_per_city_about_a_place_and_nothing_else()
     {
-        // Given Northwind's twelve teammates in twelve cities, and Sofia joining in Milan, where Luca lives
+        // Given Northwind's nineteen teammates in fourteen cities, and Sofia joining in Milan, where Luca lives
         await using var api = new MondinoApi();
         await api.SeedAsync();
         using var client = api.CreateSecureClient();
@@ -194,9 +195,9 @@ public sealed class TeamMomentsTests
         Assert.Contains("events 45.46,9.19", asked);
         Assert.All(asked, what => Assert.Matches(@"^(holidays [A-Z]{2}|races [A-Z]{2}|events -?\d+(\.\d+)?,-?\d+(\.\d+)?)$", what));
 
-        // And once for each city the team's thirteen teammates live in, never once per teammate:
-        // thirteen, as the seed's Milan and the city directory's Milan, where Sofia joined, are two
-        Assert.Equal(13, asked.Count(what => what.StartsWith("holidays", StringComparison.Ordinal)));
+        // And once for each city the team's twenty teammates live in, never once per teammate:
+        // fifteen, as the seed's Milan and the city directory's Milan, where Sofia joined, are two
+        Assert.Equal(15, asked.Count(what => what.StartsWith("holidays", StringComparison.Ordinal)));
     }
 
     [Fact]

@@ -1,0 +1,38 @@
+<section class="office" [attr.aria-labelledby]="'office-' + office().id">
+  <div class="office__grid">
+    <div class="office__col">
+      <div class="office__title">
+        <h2 class="office__name" [id]="'office-' + office().id">{{ office().name }}</h2>
+        @if (office().isHeadquarters) {
+          <span class="badge">HQ</span>
+        }
+        @if (office().isViewers) {
+          <span class="badge badge--people">Your office</span>
+        }
+      </div>
+      <p class="office__address">
+        <svg class="icon icon--sm" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+          <path
+            d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
+          />
+          <circle cx="12" cy="10" r="3" /></svg
+        ><span>{{ office().streetAddress }}</span>
+      </p>
+      <div class="office__people">
+        @if (office().teammates.length) {
+          <div class="avatar-group">
+            @for (teammate of office().teammates; track teammate.teammateId) {
+              <a
+                [attr.href]="teammate.address"
+                [attr.aria-label]="teammate.name"
+                (click)="choose($event, teammate.teammateId)"
+                ><mo-avatar ring [initials]="teammate.initials" [colour]="teammate.colour"
+              /></a>
+            }
+          </div>
+        }
+        <p class="office__count">{{ office().count }}</p>
+      </div>
+    </div>
+  </div>
+</section>

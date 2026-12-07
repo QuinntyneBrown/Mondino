@@ -1356,6 +1356,11 @@ code { font: var(--text-code); background: var(--color-bg-subtle); padding: 0 va
   .app-header > .segmented { order: 3; display: flex; flex: 1 0 100%; }
   .app-header > .segmented .segmented__option { flex: 1 1 0; padding: 0 var(--space-1); }
 }
+/* From 576px the tabs are back on the header's one row, beside the wordmark. Until 640px the
+   header tightens so the four tabs, "Invite teammate" and the avatar fit without scrolling. */
+@media (min-width: 36rem) and (max-width: 39.99rem) {
+  .app-header:has(> .segmented) { gap: var(--space-3); }
+}
 /* A fieldset that groups fields, such as an office's opening hours, draws no box of its own. */
 fieldset.field { min-width: 0; margin: 0; padding: 0; border: 0; }
 fieldset.field > legend { padding: 0; margin-bottom: var(--space-1-5); }

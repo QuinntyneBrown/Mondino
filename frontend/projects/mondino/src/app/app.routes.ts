@@ -41,6 +41,11 @@ export const routes: Routes = [
         loadComponent: () => import('./team/team-page/team-page').then((m) => m.TeamPage),
       },
       {
+        path: 'offices',
+        title: 'Offices · Mondino',
+        loadComponent: () => import('./offices/offices-page').then((m) => m.OfficesPage),
+      },
+      {
         path: 'moments',
         title: 'Moments · Mondino',
         loadComponent: () => import('./moments/moments-page').then((m) => m.MomentsPage),
@@ -52,7 +57,7 @@ export const routes: Routes = [
     ],
   },
   // Someone on no team who opens a team's screen is told, in place, that an invite link is needed.
-  ...['globe', 'team', 'moments', 'profile'].map((path) => ({
+  ...['globe', 'team', 'offices', 'moments', 'profile'].map((path) => ({
     path,
     title: 'You need an invite link · Mondino',
     loadComponent: () =>

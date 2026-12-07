@@ -13,6 +13,7 @@ import { LeaveTeamDialogPage } from '../pages/leave-team-dialog.page';
 import { LeftTeamPage } from '../pages/left-team.page';
 import { MomentsPage } from '../pages/moments.page';
 import { NotFoundPage } from '../pages/not-found.page';
+import { OfficesPage } from '../pages/offices.page';
 import { ProfilePage } from '../pages/profile.page';
 import { RefreshBannerPage } from '../pages/refresh-banner.page';
 import { SignInPage } from '../pages/sign-in.page';
@@ -43,6 +44,7 @@ interface Fixtures {
   signInPage: SignInPage;
   teamPage: TeamPage;
   momentsPage: MomentsPage;
+  officesPage: OfficesPage;
   profilePage: ProfilePage;
   discardDialog: DiscardChangesDialogPage;
   leaveDialog: LeaveTeamDialogPage;
@@ -152,6 +154,10 @@ export const test = base.extend<Options & Fixtures>({
 
   momentsPage: async ({ page }, use) => {
     await use(new MomentsPage(page));
+  },
+
+  officesPage: async ({ page }, use) => {
+    await use(new OfficesPage(page));
   },
 
   profilePage: async ({ page }, use) => {

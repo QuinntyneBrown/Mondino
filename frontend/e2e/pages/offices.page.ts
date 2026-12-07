@@ -1,0 +1,104 @@
+import type { Locator, Page } from '@playwright/test';
+
+/** Offices: the team's offices, one card each, in the order they were added. */
+export class OfficesPage {
+  readonly main: Locator;
+  readonly title: Locator;
+  /** "3 offices · 9 teammates work from one · the rest are remote", or "No offices yet". */
+  readonly lead: Locator;
+  /** The header over the teammate screens, its "Offices" link and "Invite teammate". */
+  readonly header: Locator;
+  readonly officesLink: Locator;
+  readonly inviteTeammate: Locator;
+  /** One card per office, each a region named by the office's name. */
+  readonly cards: Locator;
+  readonly cardNames: Locator;
+  /** With no office: what the screen says. */
+  readonly empty: Locator;
+  readonly emptyTitle: Locator;
+  readonly emptyText: Locator;
+  /** The placeholder cards and their announcement. */
+  readonly loading: Locator;
+  readonly loadingCards: Locator;
+  readonly loadingAnnouncement: Locator;
+  /** The error state and its "Try again". */
+  readonly error: Locator;
+  readonly errorTitle: Locator;
+  readonly errorText: Locator;
+  readonly tryAgain: Locator;
+  /** Every image in the screen: a name typed as markup must make none. */
+  readonly images: Locator;
+
+  constructor(readonly page: Page) {
+    this.main = page.locator('main#main');
+    this.title = this.main.locator('h1');
+    this.lead = this.main.locator('.page__lead');
+    this.header = page.locator('header.app-header');
+    this.officesLink = this.header.getByRole('link', { name: 'Offices', exact: true });
+    this.inviteTeammate = this.header.getByRole('button', { name: 'Invite teammate' });
+    this.cards = this.main.locator('section.office');
+    this.cardNames = this.cards.locator('.office__name');
+    this.empty = this.main.locator('.empty');
+    this.emptyTitle = this.empty.locator('.empty__title');
+    this.emptyText = this.empty.locator('.empty__text');
+    this.loading = this.main.locator('.offices__list[aria-label="Loading offices"]');
+    this.loadingCards = this.loading.locator('.office');
+    this.loadingAnnouncement = this.main.getByRole('status').filter({ hasText: 'Loading' });
+    this.error = this.main.locator('.empty--error');
+    this.errorTitle = this.error.locator('.empty__title');
+    this.errorText = this.error.locator('.empty__text');
+    this.tryAgain = this.main.getByRole('button', { name: 'Try again' });
+    this.images = this.main.locator('img');
+  }
+
+  async open(): Promise<void> {
+    await this.page.goto('/offices');
+  }
+
+  /** An office's card, the region named by its name. */
+  card(name: string): Locator {
+    return this.main.getByRole('region', { name, exact: true });
+  }
+
+  /** The badges beside a card's name, in words: "HQ", "Your office". */
+  badges(card: Locator): Locator {
+    return card.locator('.office__title .badge');
+  }
+
+  /** A card's street address, and the pin icon before it. */
+  address(card: Locator): Locator {
+    return card.locator('.office__address');
+  }
+
+  addressIcon(card: Locator): Locator {
+    return card.locator('.office__address svg');
+  }
+
+  /** A card's teammates, each a link named for the teammate. */
+  avatars(card: Locator): Locator {
+    return card.locator('.office__people .avatar-group a');
+  }
+
+  avatar(card: Locator, name: string): Locator {
+    return card.getByRole('link', { name, exact: true });
+  }
+
+  /** "4 teammates · 40 desks", or "No one works from Bologna yet · 12 desks". */
+  count(card: Locator): Locator {
+    return card.locator('.office__count');
+  }
+
+  /** Each avatar as the mock draws it: its name, initials and colour. */
+  async avatarParts(card: Locator): Promise<{ name: string; initials: string; hue: string }[]> {
+    return this.avatars(card).evaluateAll((links: HTMLElement[]) =>
+      links.map((link) => {
+        const avatar = link.querySelector('.avatar');
+        return {
+          name: link.getAttribute('aria-label') ?? '',
+          initials: avatar?.textContent?.trim() ?? '',
+          hue: [...(avatar?.classList ?? [])].find((name) => name.startsWith('hue-')) ?? '',
+        };
+      }),
+    );
+  }
+}

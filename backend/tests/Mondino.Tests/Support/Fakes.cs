@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Mondino.Application.Persistence;
 using Mondino.Application.Teammates;
+using Mondino.Domain.Offices;
 using Mondino.Domain.SignIn;
 using Mondino.Domain.Teams;
 
@@ -30,6 +31,8 @@ public sealed class FailingAppDbContext : IAppDbContext
     public DbSet<City> Cities => throw Down();
 
     public DbSet<SignInLink> SignInLinks => throw Down();
+
+    public DbSet<Office> Offices => throw Down();
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken) =>
         throw Down();

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Mondino.Application.Persistence;
 using Mondino.Domain.Moments;
+using Mondino.Domain.Offices;
 using Mondino.Domain.SignIn;
 using Mondino.Domain.Teams;
 
@@ -17,6 +18,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<City> Cities => Set<City>();
 
     public DbSet<SignInLink> SignInLinks => Set<SignInLink>();
+
+    public DbSet<Office> Offices => Set<Office>();
 
     public Task<bool> CanConnectAsync(CancellationToken cancellationToken) => Database.CanConnectAsync(cancellationToken);
 
@@ -34,6 +37,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             team.HasIndex(t => t.CreateRequestId).IsUnique();
             team.HasMany(t => t.Teammates).WithOne().HasForeignKey(t => t.TeamId);
             team.Navigation(t => t.Teammates).HasField("teammates");
+            team.HasMany(t => t.Offices).WithOne().HasForeignKey(o => o.TeamId);
+            team.Navigation(t => t.Offices).HasField("offices");
         });
 
         modelBuilder.Entity<Teammate>(teammate =>
@@ -49,6 +54,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             teammate.HasIndex(t => new { t.TeamId, t.JoinRequestId }).IsUnique();
             teammate.Property(t => t.EmailFingerprint).HasMaxLength(64);
             teammate.HasIndex(t => t.EmailFingerprint);
+            // The office the teammate works from (docs/adr/0032); an office removed leaves them in none.
+            teammate.HasOne<Office>().WithMany().HasForeignKey(t => t.OfficeId).OnDelete(DeleteBehavior.SetNull);
 
             // The settings (docs/adr/0023): the unit and the clock by name, the kinds as one column of
             // names in their fixed order.
@@ -76,6 +83,18 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             link.HasIndex(l => l.EmailFingerprint);
             link.Property(l => l.SealedEmail).HasMaxLength(512).IsRequired();
             link.Property(l => l.UsedAt).IsConcurrencyToken();
+        });
+
+        modelBuilder.Entity<Office>(office =>
+        {
+            office.HasKey(o => o.Id);
+            office.Property(o => o.Id).ValueGeneratedNever();
+            office.Property(o => o.Name).HasMaxLength(Office.MaxNameLength).IsRequired();
+            office.Property(o => o.StreetAddress).HasMaxLength(Office.MaxStreetAddressLength).IsRequired();
+            office.HasOne(o => o.City).WithMany().HasForeignKey(o => o.CityId);
+            office.HasIndex(o => new { o.TeamId, o.AddedAt });
+            // The opening hours, Monday to Friday, are its two times.
+            office.Ignore(o => o.Hours);
         });
 
         modelBuilder.Entity<City>(city =>

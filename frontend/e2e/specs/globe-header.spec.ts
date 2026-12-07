@@ -15,7 +15,7 @@ test.describe('Globe: the header', () => {
     await globePage.open();
 
     await expect(globePage.home).toHaveAttribute('href', '/globe');
-    await expect(globePage.navigationLinks).toHaveText(['Globe', 'Team', 'Moments']);
+    await expect(globePage.navigationLinks).toHaveText(['Globe', 'Team', 'Offices', 'Moments']);
     await expect(globePage.currentScreen).toHaveText('Globe');
     await expect(globePage.inviteTeammate).toBeVisible();
     await expect(globePage.profile).toHaveAttribute('href', '/profile');

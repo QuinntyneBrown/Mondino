@@ -1,0 +1,57 @@
+// An office's card while Offices loads (docs/design-system/components/office, pages/offices/loading):
+// the card's frame and grid, a placeholder in each column.
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+.office {
+  padding: var(--space-5);
+  border: var(--border-width-hairline) solid var(--color-border-default);
+  border-radius: var(--radius-2xl);
+  background: var(--color-bg-surface);
+}
+.office__grid {
+  display: grid;
+  gap: var(--space-6);
+}
+.office__col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.office__name {
+  width: 70%;
+  height: var(--space-6);
+}
+.office__line {
+  width: 65%;
+}
+.office__clock {
+  width: 60%;
+  height: var(--font-size-clock);
+}
+.office__short {
+  width: 40%;
+}
+.office__block {
+  width: 100%;
+  height: var(--space-24);
+  border-radius: var(--radius-xl);
+}
+@media (min-width: bp.$sm) {
+  .office {
+    padding: var(--space-7);
+  }
+}
+@media (min-width: bp.$lg) {
+  .office__grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: var(--space-8);
+  }
+  .office__col + .office__col {
+    padding-left: var(--space-8);
+    border-left: var(--border-width-hairline) solid var(--color-border-default);
+  }
+}

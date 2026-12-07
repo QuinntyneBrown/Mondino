@@ -53,12 +53,13 @@ public sealed class ChangeLocationTests
         Assert.Equal(7, hers.GetProperty("weather").GetProperty("temperatureC").GetDouble());
         Assert.DoesNotContain("M5V", pinsBody, StringComparison.OrdinalIgnoreCase);
 
-        // And Toronto's moments are hers
+        // And Toronto's moments are hers, as they are the seed's four at the Toronto office
         using var moments = await client.SendAsync(marco.Request(HttpMethod.Get, $"/api/teams/{marco.TeamId}/moments"));
         using var listed = JsonDocument.Parse(await moments.Content.ReadAsStringAsync());
-        var raptors = Assert.Single(listed.RootElement.EnumerateArray());
-        Assert.Equal(sofia.TeammateId, raptors.GetProperty("teammateId").GetGuid());
-        Assert.Equal("Toronto", raptors.GetProperty("cityName").GetString());
+        var raptors = listed.RootElement.EnumerateArray().ToList();
+        Assert.All(raptors, moment => Assert.Equal("Toronto", moment.GetProperty("cityName").GetString()));
+        Assert.Single(raptors, moment => moment.GetProperty("teammateId").GetGuid() == sofia.TeammateId);
+        Assert.Equal(5, raptors.Count);
     }
 
     [Fact]

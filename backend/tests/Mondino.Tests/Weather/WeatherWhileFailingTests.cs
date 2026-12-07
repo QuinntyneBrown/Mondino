@@ -24,7 +24,7 @@ public sealed class WeatherWhileFailingTests
         var pins = await PinsAsync(client, sofia);
 
         // Then the read succeeds with every pin at its city, with its position and time zone
-        Assert.Equal(13, pins.Count);
+        Assert.Equal(20, pins.Count);
         var tomas = pins.Single(pin => pin.GetProperty("name").GetString() == "Tomás Herrera");
         Assert.Equal("Mexico City", tomas.GetProperty("cityName").GetString());
         Assert.Equal("America/Mexico_City", tomas.GetProperty("timeZoneId").GetString());
@@ -77,7 +77,7 @@ public sealed class WeatherWhileFailingTests
     [Fact]
     public async Task A_source_that_keeps_failing_is_left_alone_for_30_seconds_and_the_pins_are_still_read()
     {
-        // Given the weather source fails, and a read of the team's twelve cities has failed five
+        // Given the weather source fails, and a read of the team's fourteen cities has failed five
         // times in a row, which opened the breaker, as a rule before the other seven were asked
         await using var api = new MondinoApi { UsesWeatherSource = true };
         await api.SeedAsync();
@@ -86,8 +86,8 @@ public sealed class WeatherWhileFailingTests
         api.OpenMeteo.Behaviour = SourceBehaviour.Fails;
         var first = await PinsAsync(client, sofia);
         var asked = api.OpenMeteo.Requests.Count;
-        Assert.InRange(asked, 5, 12);
-        Assert.Equal(13, first.Count);
+        Assert.InRange(asked, 5, 14);
+        Assert.Equal(20, first.Count);
 
         // When the team is read again within 30 seconds
         api.Time.Advance(TimeSpan.FromSeconds(29));
@@ -95,14 +95,14 @@ public sealed class WeatherWhileFailingTests
 
         // Then the source is not called, and the read still answers every pin
         Assert.Equal(asked, api.OpenMeteo.Requests.Count);
-        Assert.Equal(13, pins.Count);
+        Assert.Equal(20, pins.Count);
         Assert.All(pins, pin => Assert.Equal("Unavailable", pin.GetProperty("weatherState").GetString()));
 
         // And once 30 seconds have passed it is asked again, and its answer is shown
         api.OpenMeteo.Behaviour = SourceBehaviour.Answers;
         api.Time.Advance(TimeSpan.FromSeconds(1));
         pins = await PinsAsync(client, sofia);
-        Assert.Equal(asked + 12, api.OpenMeteo.Requests.Count);
+        Assert.Equal(asked + 14, api.OpenMeteo.Requests.Count);
         Assert.All(pins, pin => Assert.Equal("Available", pin.GetProperty("weatherState").GetString()));
     }
 
@@ -118,10 +118,10 @@ public sealed class WeatherWhileFailingTests
         var sofia = await api.JoinNorthwindAsync(client);
         api.OpenMeteo.Behaviour = SourceBehaviour.Fails;
 
-        // When the twelve cities fail, it stays closed: the next read asks again, up to the
+        // When the fourteen cities fail, it stays closed: the next read asks again, up to the
         // twentieth failure in a row, and no further
         await PinsAsync(client, sofia);
-        Assert.Equal(12, api.OpenMeteo.Requests.Count);
+        Assert.Equal(14, api.OpenMeteo.Requests.Count);
         await PinsAsync(client, sofia);
         var asked = api.OpenMeteo.Requests.Count;
         Assert.InRange(asked, 20, 24);
@@ -133,7 +133,7 @@ public sealed class WeatherWhileFailingTests
         api.OpenMeteo.Behaviour = SourceBehaviour.Answers;
         api.Time.Advance(TimeSpan.FromSeconds(89));
         await PinsAsync(client, sofia);
-        Assert.Equal(asked + 12, api.OpenMeteo.Requests.Count);
+        Assert.Equal(asked + 14, api.OpenMeteo.Requests.Count);
     }
 
     [Fact]
@@ -148,20 +148,20 @@ public sealed class WeatherWhileFailingTests
 
         // When three reads of the team come while it stalls
         var reads = Enumerable.Range(0, 3).Select(_ => PinsAsync(client, sofia)).ToList();
-        await api.OpenMeteo.WaitForRequestsAsync(12);
+        await api.OpenMeteo.WaitForRequestsAsync(14);
 
-        // Then the source has one call for each of the twelve cities, not one per read
-        Assert.Equal(12, api.OpenMeteo.Requests.Count);
+        // Then the source has one call for each of the fourteen cities, not one per read
+        Assert.Equal(14, api.OpenMeteo.Requests.Count);
 
         // And when it answers every read is given the weather, with no call made after it
         api.OpenMeteo.Release();
         var answered = await Task.WhenAll(reads).WaitAsync(TimeSpan.FromSeconds(10));
         Assert.All(answered, pins =>
         {
-            Assert.Equal(13, pins.Count);
+            Assert.Equal(20, pins.Count);
             Assert.All(pins, pin => Assert.Equal("Available", pin.GetProperty("weatherState").GetString()));
         });
-        Assert.Equal(12, api.OpenMeteo.Requests.Count);
+        Assert.Equal(14, api.OpenMeteo.Requests.Count);
     }
 
     private static async Task<List<JsonElement>> PinsAsync(HttpClient client, Session session)

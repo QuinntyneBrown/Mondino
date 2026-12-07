@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Mondino.Domain.Offices;
 using Mondino.Domain.SignIn;
 using Mondino.Domain.Teams;
 
@@ -17,6 +18,8 @@ public interface IAppDbContext
     DbSet<City> Cities { get; }
 
     DbSet<SignInLink> SignInLinks { get; }
+
+    DbSet<Office> Offices { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 

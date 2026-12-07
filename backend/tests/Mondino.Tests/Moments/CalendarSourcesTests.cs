@@ -23,7 +23,10 @@ public sealed class CalendarSourcesTests
         ("2025-11-04", "Noah Williams", "sport", "Melbourne Cup Day", "The race that stops a nation — public holiday"),
         ("2025-11-09", "Chloé Martin", "formula-1", "São Paulo Grand Prix", "Race day at Interlagos, 14:00 local"),
         ("2025-11-11", "Lena Fischer", "local-event", "St. Martin’s lantern walk", "Kids’ lantern parades across Mitte"),
+        ("2025-11-12", "Chiara De Luca", "formula-1", "Monza tickets on sale", "Italian GP 2026 general sale opens at 10:00"),
+        ("2025-11-12", "Giulia Romano", "formula-1", "Monza tickets on sale", "Italian GP 2026 general sale opens at 10:00"),
         ("2025-11-12", "Luca Ferri", "formula-1", "Monza tickets on sale", "Italian GP 2026 general sale opens at 10:00"),
+        ("2025-11-12", "Marco Conti", "formula-1", "Monza tickets on sale", "Italian GP 2026 general sale opens at 10:00"),
         ("2025-11-12", "Sofia Bianchi", "formula-1", "Monza tickets on sale", "Italian GP 2026 general sale opens at 10:00"),
         ("2025-12-02", "Ahmed Al-Sayed", "holiday", "UAE National Day", "Long weekend across the Emirates"),
         ("2025-12-05", "Kwame Mensah", "holiday", "Farmers’ Day", "National holiday honouring Ghana’s farmers"),
@@ -84,9 +87,14 @@ public sealed class CalendarSourcesTests
             .Where(m => m.GetProperty("title").GetString() == title)
             .Select(m => $"{m.GetProperty("teammateName").GetString()} · {m.GetProperty("detail").GetString()}")
             .Order(StringComparer.Ordinal)];
-        Assert.Equal(["Luca Ferri · Public holiday in Lombardy", "Sofia Bianchi · Public holiday in Lombardy"], Of("St. Ambrose"));
         Assert.Equal(
-            ["Giulia Conti · Public holiday in Italy", "Luca Ferri · Public holiday in Italy", "Sofia Bianchi · Public holiday in Italy"],
+            ["Giulia Romano · Public holiday in Lombardy", "Luca Ferri · Public holiday in Lombardy", "Sofia Bianchi · Public holiday in Lombardy"],
+            Of("St. Ambrose"));
+        Assert.Equal(
+            [
+                "Chiara De Luca · Public holiday in Italy", "Giulia Conti · Public holiday in Italy", "Giulia Romano · Public holiday in Italy",
+                "Luca Ferri · Public holiday in Italy", "Marco Conti · Public holiday in Italy", "Sofia Bianchi · Public holiday in Italy",
+            ],
             Of("Immaculate Conception"));
     }
 

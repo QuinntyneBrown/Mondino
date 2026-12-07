@@ -1,0 +1,129 @@
+// An office on Offices (docs/design-system/components/office): one card, who and where in its
+// first column; three columns from 992 px, one under it.
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+.office {
+  padding: var(--space-5);
+  border: var(--border-width-hairline) solid var(--color-border-default);
+  border-radius: var(--radius-2xl);
+  background: var(--color-bg-surface);
+}
+.office__grid {
+  display: grid;
+  gap: var(--space-6);
+}
+.office__col {
+  min-width: 0;
+}
+.office__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+.office__name {
+  min-width: 0;
+  font: var(--text-h2);
+  font-size: var(--font-size-2xl);
+  letter-spacing: var(--letter-spacing-tight);
+  overflow-wrap: anywhere;
+}
+.office__address {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1-5);
+  margin-top: var(--space-1);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+  overflow-wrap: anywhere;
+}
+.office__address .icon {
+  flex: none;
+  margin-top: var(--space-0-5);
+}
+.office__people {
+  margin-top: var(--space-5);
+}
+.avatar-group {
+  display: flex;
+}
+// Each avatar is a 44 px target; the avatars overlap by --space-1, so initials stay readable.
+.avatar-group a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-comfortable);
+  height: var(--target-comfortable);
+  border-radius: var(--radius-full);
+  text-decoration: none;
+}
+.avatar-group a:first-child {
+  margin-left: calc((var(--avatar-size-md) - var(--target-comfortable)) / 2);
+}
+.avatar-group > a + a {
+  margin-left: calc(var(--avatar-size-md) - var(--space-1) - var(--target-comfortable));
+}
+.avatar-group a:hover,
+.avatar-group a:focus-visible {
+  z-index: 1;
+}
+.avatar-group a {
+  transition: translate var(--duration-fast) var(--ease-standard);
+}
+.avatar-group a:hover {
+  translate: 0 calc(-1 * var(--space-0-5));
+}
+.office__count {
+  margin-top: var(--space-2);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+// "HQ" and "Your office", in words beside the name.
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-0-5) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-inverse);
+  color: var(--color-fg-inverse);
+  font: var(--text-caption);
+  font-weight: var(--font-weight-semibold);
+}
+.badge--people {
+  background: var(--color-people-subtle);
+  color: var(--color-fg-people);
+}
+.icon {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (min-width: bp.$sm) {
+  .office {
+    padding: var(--space-7);
+  }
+}
+@media (min-width: bp.$lg) {
+  .office__grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: var(--space-8);
+  }
+  .office__col + .office__col {
+    padding-left: var(--space-8);
+    border-left: var(--border-width-hairline) solid var(--color-border-default);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar-group a {
+    transition: none;
+  }
+}

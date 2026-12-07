@@ -17,7 +17,7 @@ public sealed class PinColourTests
     [Fact]
     public async Task Once_every_colour_is_taken_a_new_teammate_gets_the_colour_whose_nearest_holder_is_farthest_away()
     {
-        // Given Northwind's twelve teammates, each in a colour of their own, and Sofia, who joins
+        // Given Northwind's nineteen teammates in teammate-2 to teammate-13, and Sofia, who joins
         // from Milan in the one colour left (teammate-1)
         await using var api = new MondinoApi();
         await api.SeedAsync();
@@ -26,7 +26,7 @@ public sealed class PinColourTests
         var sofia = await JoinFromMilanAsync(client, "Sofia Bianchi");
         Assert.Equal("teammate-1", (await api.TeammateAsync(sofia)).Colour);
 
-        // When Marco joins from Milan too, with all thirteen colours taken once
+        // When Marco joins from Milan too, with all thirteen colours taken
         var marco = await JoinFromMilanAsync(client, "Marco Rossi");
 
         // Then his colour is neither Sofia's nor Luca's, his neighbours in Milan, but the colour
@@ -40,7 +40,7 @@ public sealed class PinColourTests
     [Fact]
     public async Task While_a_colour_is_free_a_new_teammate_gets_the_first_one_free()
     {
-        // Given Northwind's twelve teammates in teammate-2 to teammate-13
+        // Given Northwind's nineteen teammates in teammate-2 to teammate-13
         await using var api = new MondinoApi();
         await api.SeedAsync();
         api.PostalCodes.Knows("IT", "20121", KnownCities.Milan);

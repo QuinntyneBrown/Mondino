@@ -55,6 +55,15 @@
 .empty--error .empty__actions {
   margin-top: var(--space-5);
 }
+.empty--left {
+  align-items: flex-start;
+  margin-inline: 0;
+  padding: var(--space-8) 0;
+  text-align: left;
+}
+.empty--left .empty__actions {
+  justify-content: flex-start;
+}
 .icon {
   width: var(--space-8);
   height: var(--space-8);

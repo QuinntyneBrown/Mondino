@@ -89,6 +89,12 @@
     gap: var(--space-3);
   }
 }
+// From 576 px the tabs share the wordmark's row; until 640 px the header tightens so they fit.
+@media (min-width: bp.$sm) and (max-width: bp.$stage - 0.01rem) {
+  .app-header {
+    gap: var(--space-3);
+  }
+}
 @media (min-width: bp.$md) {
   .app-header__invite {
     width: auto;
@@ -101,6 +107,23 @@
   }
   .app-header__invite-label {
     display: inline;
+  }
+}
+// A phone under 576 px: the four tabs do not fit one row beside the mark, "Invite teammate" and
+// the avatar, so they take a second row of the header, as wide as the screen, in equal shares
+// (L2-038). The tabs are the screen's links, which share the row in its stylesheet.
+@media (max-width: bp.$sm - 0.01rem) {
+  .app-header {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: var(--layout-header-height);
+    padding-block: var(--space-2);
+    row-gap: var(--space-2);
+  }
+  .segmented {
+    order: 3;
+    display: flex;
+    flex: 1 0 100%;
   }
 }
 // A phone under 416 px: the header tightens so its tabs, the invite button and the avatar fit.
