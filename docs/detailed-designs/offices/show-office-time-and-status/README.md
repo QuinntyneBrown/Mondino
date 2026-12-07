@@ -39,8 +39,19 @@ changes from "Closing soon" to "Closed" with no reload and no timer of its own.
 ### Backend — `Mondino.Application`
 
 - **`OfficeDto`** (`offices/view-offices`) carries `City.TimeZoneId`, `OpensAt` and `ClosesAt` as
-  `"HH:mm"`, and `Closures`, each with its `Kind` and its `Date` in the office's own place. It
-  carries no local time and no status.
+  `"HH:mm"`, and `Closures`, each an `OfficeClosureDto` with its `Kind` and its `Date` in the
+  office's own place (`offices/show-office-weather-and-closures`). It carries no local time and no
+  status. `Closures` joins the contract with this feature and is answered empty until the
+  calendars fill it (journey 35); the e2e fixtures carry a holiday to prove "Closed today".
+
+### Frontend — `@mondino/api`
+
+- **`Office`** gains `closures`, each an **`OfficeClosure`**: its `kind` (`holiday` or
+  `local-event`), `title`, `detail` and `date` (`"2025-12-08"`, the office's own).
+- **`OfficeView`** gains `time` ("10:05"), `day` ("Monday 27 Oct · 5h behind you"), `status`
+  (`OfficeStatus`) and `hours` ("09:00–17:30 weekdays").
+- **`OfficeStatus`** — the type: `open`, `closing-soon`, `closed` or `closed-today`. It lives in
+  `api` so the card, which takes types from `api` only, can name it.
 
 ### Frontend — `@mondino/domain`, `time/`
 
@@ -49,7 +60,8 @@ changes from "Closing soon" to "Closed" with no reload and no timer of its own.
   Oct").
 - **`offsetBetween(now, timeZoneId, viewerTimeZoneId)`** and **`formatOffset(offset, 'panel')`**
   — reused for "5h behind you" and "same time as you" (L2-016's words).
-- **`officeStatus(hours, closures, timeZoneId, now)`** — new, in `time/office-status.ts`. It
+- **`officeStatus(hours, closures, timeZoneId, now)`** — new, in `time/office-status.ts`; `hours`
+  is the office's `{ opensAt, closesAt }` as the backend gives them (`"09:00"`). It
   returns `OfficeStatus`: `closed-today` when a holiday falls on the office's own date today;
   `closed` on a Saturday or Sunday, before `opensAt` or from `closesAt`; `closing-soon` in the
   hour before `closesAt`; `open` otherwise. A local event closes nothing. The table of its cases
@@ -64,7 +76,9 @@ changes from "Closing soon" to "Closed" with no reload and no timer of its own.
   before it; the modifier (`--open`, `--closing`) colours the dot only. "Closing soon" has a ring
   around its dot, so it is told from "Open" by more than colour (L2-041).
 - **`OfficeCard`** — its second column renders the clock (`office__clock`, tabular figures), the
-  day and offset, `OfficeStatus` and the hours.
+  day and offset (`office__day`), and the hours line (`office__hours`): `OfficeStatus`, then the
+  hours. The mocks draw it in `pages/offices/default`, `after-hours`, `closed-today` and
+  `fahrenheit-12-hour`.
 
 ### Frontend — `mondino`
 
