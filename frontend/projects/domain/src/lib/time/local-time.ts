@@ -57,7 +57,7 @@ export function localTime(now: number, timeZoneId: string): LocalTime {
 const twoDigits = (value: number) => String(value).padStart(2, '0');
 
 /** A local time on the viewer's clock: "08:05", or "8:05 am" on the 12-hour clock. */
-export function formatTime(time: LocalTime, format: ClockFormat): string {
+export function formatTime(time: Pick<LocalTime, 'hour' | 'minute'>, format: ClockFormat): string {
   if (format === '24-hour') return `${twoDigits(time.hour)}:${twoDigits(time.minute)}`;
   const hour = time.hour % 12 || 12;
   return `${hour}:${twoDigits(time.minute)} ${time.hour < 12 ? 'am' : 'pm'}`;

@@ -229,6 +229,7 @@
         "default",
         "closures-open",
         "after-hours",
+        "closed-today",
         "weather-unavailable",
         "fahrenheit-12-hour",
         "just-added",

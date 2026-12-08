@@ -2119,3 +2119,58 @@ No other journey's count changes. Total: 97 (96.5, rounded; it was 94.9, shown a
   `getOffices` until a journey calls the others, and the design now says so.
 
 **Progress:** journey 32 is 100 (from 0). Total: 85 (84.7, rounded; it was 81.9, shown as 82).
+
+## Journey 33: Show an office's time and status
+
+**What slowed it**
+
+- "Closed today" was in L2-059, the design and the mocks' note, and in no mock: the design system
+  documented it "with Closed's look, until a mock draws it". `pages/offices/closed-today` was drawn
+  first, on Monday 8 December 2025 (Immacolata, a Monday, on Milan's and Rome's calendars), and the
+  design system, the manifest, the gallery and the design followed before any code.
+- Most of the backend slice was already on `main`: journey 32 had sent the time zone and the hours.
+  Only `Closures` was missing, so the slice's acceptance test failed on that alone, and the change
+  was one record and an empty list.
+- The design's class diagram put `timeZoneId` on `Office`; the contract has it on `Office.city`.
+  The diagram was corrected and only its PNG re-rendered.
+- The container had neither .NET, `node_modules`, PlantUML nor Graphviz; each came as before (`apt`,
+  `npm ci`, the jar from `repo.maven.apache.org`), in the background while the docs were written.
+- `every-screen-accessible.spec.ts` failed its ten light cases at `enlargeText`, as journey 32
+  recorded on `main` in this container; nothing else failed.
+
+**Lessons**
+
+1. **Compare a card with every mock that draws a state, not only with literals.** A helper that
+   reads each card's clock, day, status, its modifier and hours from the mock
+   (`mockOfficeTimes`) made each spec one comparison per state, and a redrawn mock fails it.
+2. **Pick a mock's date from the cast's real calendars.** A holiday that falls on a weekday and
+   crosses a time zone's change (8 December: Immacolata, and Toronto 6h behind, not 5h) proves the
+   rule and the daylight saving change in one state, with nothing invented.
+3. **Set a far date with `setSystemTime` before opening, and move a near one with `pauseAt`.**
+   Jumping 42 days with `pauseAt` would fire every minute's timers on the way; a state on another
+   day needs only the clock set before the screen opens.
+4. **Read what an earlier slice already sent before planning a backend slice.** The prompt's slice 1
+   was largely built; the acceptance test still named every field, so it proves the whole
+   contract, and failed only on what was missing.
+
+**Earlier lessons applied**
+
+- *Read the build's chunk table* (journey 1): the time rules, `OfficeStatus` and the card's column
+  are in the lazy `offices-page` chunk (14 kB to 17.2 kB); the initial bundle is unchanged at
+  281.31 kB.
+- *Bring the docs in line first* (journey 1, lesson 6): the mock, the design system, the manifest
+  and the design were one commit before any code.
+- *Check a design's names against the code* (journey 31, lesson 1): `formatTime`,
+  `formatDay`, `offsetBetween` and `formatOffset` were reused as named; `formatTime` now takes an
+  hour and a minute, so the hours label needs no made-up date.
+- *Re-render only the diagrams whose source changed* (journey 31, lesson 3): four PNGs were
+  restored; only `class-structure.png` changed.
+- *Never pipe the verify script* (journey 18, lesson 1): verify's exit code was read from its log.
+- *Keep the cast out of the rules*: the holiday lives in the spec, on Milan's and Rome's fixtures
+  for that test, and the cast's offices answer no closures, as the backend does until journey 35.
+
+**Progress:** 8 of 8 criteria of L2-059 proven: the cast's times and offsets (1), after hours (2),
+the table's rows in `officeStatus`'s unit tests (3), "Closed today" on a holiday and not on a
+local event (4), the 12-hour clock (5), words with a ringed dot (6), "Closed" at 17:30 with no
+reload from the one clock (7), and Toronto across 2 November (8). Journey 33 is 100 (from 0).
+Total: 86 (86.4, rounded; it was 84.7, shown as 85).

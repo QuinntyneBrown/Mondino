@@ -1,18 +1,20 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import type { OfficeView } from '@mondino/api';
 import { Avatar } from '../avatar/avatar';
+import { OfficeStatus } from '../office-status/office-status';
 
 /**
  * One office on Offices (docs/design-system/components/office, L2-058): a region named by the
  * office's name. Its first column says who and where: the name with "HQ" or "Your office" in
  * words, the street address after a pin icon, and the teammates who work there as links to the
- * Globe, each a 44 × 44 px target, with the count under them. The grid takes the office's time
- * and its sky as its second and third columns (journeys 33 to 35). Its words are data, rendered as
- * text; it injects nothing.
+ * Globe, each a 44 × 44 px target, with the count under them. Its second column is the office's
+ * time: its clock, its day and offset, its office status and its hours (L2-059). The grid takes its
+ * sky as its third column (journeys 34 and 35). Its words are data, rendered as text; it injects
+ * nothing.
  */
 @Component({
   selector: 'mo-office-card',
-  imports: [Avatar],
+  imports: [Avatar, OfficeStatus],
   templateUrl: './office-card.html',
   styleUrl: './office-card.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -17,8 +17,9 @@ public sealed record OfficesDto(IReadOnlyList<OfficeDto> Offices, int InOfficeCo
 /// <summary>
 /// An office as its team sees it: who and where. Its street address is shown to its team and sent
 /// to no outside source (L2-064); its hours are in its own time, <c>"09:00"</c>; it carries its
-/// city's time zone and no local time or status, which the browser works out (L2-059). Its forecast
-/// and closures join with journeys 34 and 35.
+/// city's time zone and no local time or status, which the browser works out (L2-059), from these
+/// and its closures. Its forecast joins with journey 34; its closures are answered empty until the
+/// calendars fill them with journey 35.
 /// </summary>
 public sealed record OfficeDto(
     Guid Id,
@@ -30,7 +31,15 @@ public sealed record OfficeDto(
     string ClosesAt,
     bool IsHeadquarters,
     bool IsViewers,
-    IReadOnlyList<OfficeTeammateDto> Teammates);
+    IReadOnlyList<OfficeTeammateDto> Teammates,
+    IReadOnlyList<OfficeClosureDto> Closures);
+
+/// <summary>
+/// A closure or local event at an office (L2-061): its kind, <c>"holiday"</c> or
+/// <c>"local-event"</c>, its title and detail from the calendar, and its date in the office's own
+/// place, <c>"2025-12-08"</c>. A holiday on the office's date today closes it (L2-059).
+/// </summary>
+public sealed record OfficeClosureDto(string Kind, string Title, string Detail, string Date);
 
 /// <summary>An office's city: its name, region, country and IANA time zone, and never a position.</summary>
 public sealed record OfficeCityDto(string CityName, string? Region, string CountryCode, string TimeZoneId);
@@ -96,7 +105,8 @@ internal sealed class GetOfficesQueryHandler(IAppDbContext database, ICurrentTea
                 byOffice[o.Id]
                     .OrderBy(t => t.Id != currentTeammate.TeammateId)
                     .Select(t => new OfficeTeammateDto(t.Id, t.Name, TeammateInitials.Of(t.Name), t.Colour))
-                    .ToList())).ToList(),
+                    .ToList(),
+                [])).ToList(),
             teammates.Count(t => officeIds.Contains(t.OfficeId!.Value)));
     }
 

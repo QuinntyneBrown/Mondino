@@ -83,6 +83,28 @@
   color: var(--color-fg-muted);
   font-variant-numeric: tabular-nums;
 }
+// The office's time: its clock in tabular figures, its day and offset, its status and hours.
+.office__clock {
+  font: var(--text-clock);
+  font-size: var(--font-size-4xl);
+  letter-spacing: var(--letter-spacing-tight);
+  font-variant-numeric: tabular-nums;
+}
+.office__day {
+  margin-top: var(--space-2);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
+.office__hours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-4);
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
 // "HQ" and "Your office", in words beside the name.
 .badge {
   display: inline-flex;
@@ -110,6 +132,9 @@
 @media (min-width: bp.$sm) {
   .office {
     padding: var(--space-7);
+  }
+  .office__clock {
+    font-size: var(--font-size-5xl);
   }
 }
 @media (min-width: bp.$lg) {

@@ -12,6 +12,14 @@ export interface OfficeTeammateJson {
   colour: string;
 }
 
+/** A closure or local event at an office, in the office's own date (L2-061). */
+export interface OfficeClosureJson {
+  kind: 'holiday' | 'local-event';
+  title: string;
+  detail: string;
+  date: string;
+}
+
 export interface OfficeJson {
   id: string;
   name: string;
@@ -23,6 +31,7 @@ export interface OfficeJson {
   isHeadquarters: boolean;
   isViewers: boolean;
   teammates: OfficeTeammateJson[];
+  closures: OfficeClosureJson[];
 }
 
 export interface OfficesJson {
@@ -81,6 +90,7 @@ export const TORONTO: OfficeJson = {
     only('Olivia Tremblay', 'teammate-8'),
     only('Daniel Okoro', 'teammate-10'),
   ],
+  closures: [],
 };
 
 export const MILAN: OfficeJson = {
@@ -98,6 +108,7 @@ export const MILAN: OfficeJson = {
     teammate('Luca Ferri', 'teammate-13'),
     only('Giulia Romano', 'teammate-7'),
   ],
+  closures: [],
 };
 
 export const ROME: OfficeJson = {
@@ -111,6 +122,7 @@ export const ROME: OfficeJson = {
   isHeadquarters: false,
   isViewers: false,
   teammates: [only('Marco Conti', 'teammate-3'), only('Chiara De Luca', 'teammate-11')],
+  closures: [],
 };
 
 /** An office no teammate works from (L2-058 criterion 6). */
@@ -130,6 +142,7 @@ export const BOLOGNA: OfficeJson = {
   isHeadquarters: false,
   isViewers: false,
   teammates: [],
+  closures: [],
 };
 
 /** Northwind's offices as the backend answers them: the cast's three unless others are given. */

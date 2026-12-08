@@ -88,6 +88,55 @@ export class OfficesPage {
     return card.locator('.office__count');
   }
 
+  /** A card's local time: "10:05", or "10:05 am" on the 12-hour clock. */
+  clock(card: Locator): Locator {
+    return card.locator('.office__clock');
+  }
+
+  /** A card's day and offset: "Monday 27 Oct · 5h behind you". */
+  day(card: Locator): Locator {
+    return card.locator('.office__day');
+  }
+
+  /** A card's office status, in words with a dot: "Open", "Closing soon", "Closed", "Closed today". */
+  status(card: Locator): Locator {
+    return card.locator('.office__hours .office-status');
+  }
+
+  /** A card's opening hours after its status: "09:00–17:30 weekdays". */
+  hours(card: Locator): Locator {
+    return card.locator('.office__hours > span');
+  }
+
+  /** Each card's time as the mocks draw it, in the order of the cards. */
+  async times(): Promise<
+    {
+      name: string;
+      clock: string;
+      day: string;
+      status: string;
+      statusClass: string;
+      hours: string;
+    }[]
+  > {
+    return this.cards.evaluateAll((cards: HTMLElement[]) =>
+      cards.map((card) => {
+        const text = (selector: string) =>
+          card.querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+        const status = card.querySelector('.office__hours .office-status');
+        return {
+          name: text('.office__name'),
+          clock: text('.office__clock'),
+          day: text('.office__day'),
+          status: status?.textContent?.trim() ?? '',
+          statusClass:
+            [...(status?.classList ?? [])].find((name) => name.startsWith('office-status--')) ?? '',
+          hours: text('.office__hours > span'),
+        };
+      }),
+    );
+  }
+
   /** Each avatar as the mock draws it: its name, initials and colour. */
   async avatarParts(card: Locator): Promise<{ name: string; initials: string; hue: string }[]> {
     return this.avatars(card).evaluateAll((links: HTMLElement[]) =>
