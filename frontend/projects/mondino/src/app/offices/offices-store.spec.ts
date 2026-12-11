@@ -28,6 +28,8 @@ function office(name: string): Office {
     isViewers: false,
     teammates: [],
     closures: [],
+    forecastState: 'Unavailable',
+    forecast: null,
   };
 }
 

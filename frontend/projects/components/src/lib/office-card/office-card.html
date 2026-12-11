@@ -41,5 +41,24 @@
         <mo-office-status [status]="office().status" /><span>{{ office().hours }}</span>
       </p>
     </div>
+    <div class="office__col">
+      @if (office().sky; as sky) {
+        @if (sky.state === 'available') {
+          <div class="office__sky">
+            <mo-weather-now [weather]="sky.now" [cityName]="office().cityName" />
+            <p class="office__sun">Sunrise {{ sky.sunrise }}<br />Sunset {{ sky.sunset }}</p>
+          </div>
+          <div class="office__forecast">
+            <h3 class="visually-hidden">Five days in {{ office().cityName }}</h3>
+            <mo-forecast [days]="sky.days" [cityName]="office().cityName" />
+          </div>
+        } @else {
+          <mo-weather-now [weather]="null" [cityName]="office().cityName" />
+          <div class="office__forecast">
+            <mo-forecast [days]="null" [cityName]="office().cityName" />
+          </div>
+        }
+      }
+    </div>
   </div>
 </section>

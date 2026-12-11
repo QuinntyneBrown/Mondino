@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { shapesOf, type MockOfficeSky } from '../support/mocks';
 
 /** Offices: the team's offices, one card each, in the order they were added. */
 export class OfficesPage {
@@ -135,6 +136,98 @@ export class OfficesPage {
         };
       }),
     );
+  }
+
+  /** A card's weather now: its condition's icon, the temperature and the line under it. */
+  weatherNow(card: Locator): Locator {
+    return card.locator('.weather-now:not(.weather-now--note)');
+  }
+
+  /** The icon of a card's weather now, named by its condition's word: "Rainy". */
+  weatherIcon(card: Locator, word: string): Locator {
+    return this.weatherNow(card).getByRole('img', { name: word, exact: true });
+  }
+
+  /** Each of a card's five days by its name: "Today", "Tue". */
+  forecastDayNames(card: Locator): Locator {
+    return this.forecastDays(card).locator('.forecast__day');
+  }
+
+  /** A day's icon, named by its condition's word. */
+  dayIcon(day: Locator, word: string): Locator {
+    return day.getByRole('img', { name: word, exact: true });
+  }
+
+  /** A day's high and low, with the words assistive technology hears: "High 9°", "Low 4°". */
+  dayHigh(day: Locator): Locator {
+    return day.locator('.forecast__hi');
+  }
+
+  dayLow(day: Locator): Locator {
+    return day.locator('.forecast__lo');
+  }
+
+  /** A card's sunrise and sunset: "Sunrise 07:52", "Sunset 18:12". */
+  sun(card: Locator): Locator {
+    return card.locator('.office__sun');
+  }
+
+  /** A card's five days, each a list item. */
+  forecastDays(card: Locator): Locator {
+    return card.locator('.office__forecast .forecast li');
+  }
+
+  /** What a card says when its weather, or its forecast, is unavailable. */
+  weatherNote(card: Locator): Locator {
+    return card.locator('.weather-now--note');
+  }
+
+  forecastNote(card: Locator): Locator {
+    return card.locator('.forecast--note');
+  }
+
+  /** Each card's sky as the mocks draw it, in the order of the cards, its icons as their shapes. */
+  async skies(): Promise<MockOfficeSky[]> {
+    const read = await this.cards.evaluateAll((cards: HTMLElement[]) =>
+      cards.map((card) => {
+        const spoken = (element: Element | null | undefined) =>
+          element ? (element as HTMLElement).innerText.replace(/\s+/g, ' ').trim() : null;
+        const words = (element: Element | null | undefined) =>
+          element?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+        const now = card.querySelector('.weather-now:not(.weather-now--note)');
+        const icon = now?.querySelector('svg[role="img"]');
+        return {
+          name: words(card.querySelector('.office__name')),
+          now: now
+            ? {
+                icon: icon?.outerHTML ?? '',
+                iconName: icon?.getAttribute('aria-label') ?? '',
+                temperature: words(now.querySelector('.weather-now__temp')),
+                more: [...now.querySelectorAll('.weather-now__more > span')].map(words),
+              }
+            : null,
+          sun: spoken(card.querySelector('.office__sun')),
+          forecastHeading: card.querySelector('.office__forecast h3')?.textContent ?? null,
+          days: [...card.querySelectorAll('.office__forecast .forecast li')].map((day) => {
+            const dayIcon = day.querySelector('svg[role="img"]');
+            return {
+              day: words(day.querySelector('.forecast__day')),
+              icon: dayIcon?.outerHTML ?? '',
+              iconName: dayIcon?.getAttribute('aria-label') ?? '',
+              high: words(day.querySelector('.forecast__hi')),
+              low: words(day.querySelector('.forecast__lo')),
+            };
+          }),
+          weatherNote: card.querySelector('.weather-now--note')?.textContent?.trim() ?? null,
+          forecastNote: card.querySelector('.forecast--note')?.textContent?.trim() ?? null,
+        };
+      }),
+    );
+    return read.map((sky) => ({
+      ...sky,
+      now: sky.now && { ...sky.now, icon: shapesOf(sky.now.icon) },
+      days: sky.days.map((day) => ({ ...day, icon: shapesOf(day.icon) })),
+    }));
   }
 
   /** Each avatar as the mock draws it: its name, initials and colour. */

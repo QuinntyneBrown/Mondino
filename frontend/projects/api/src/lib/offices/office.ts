@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import type { Weather, WeatherCondition } from '../weather/weather';
 
 /**
  * A teammate on an office's card: their id, name, initials and colour, and nothing more: no postal
@@ -34,6 +35,32 @@ export interface OfficeClosure {
   readonly date: string;
 }
 
+/** A day of an office's forecast: its date in the city, its condition, its high and low in °C only. */
+export interface ForecastDay {
+  /** The date in the office's own place: "2025-10-28". */
+  readonly date: string;
+  readonly condition: WeatherCondition;
+  readonly highC: number;
+  readonly lowC: number;
+}
+
+/**
+ * The weather in an office's city now and five days ahead (L2-060), in °C and km/h only: how it
+ * feels, the wind, the humidity, and sunrise and sunset in the city's own time, "07:52".
+ */
+export interface OfficeForecast {
+  readonly now: Weather;
+  readonly feelsLikeC: number;
+  readonly windKmh: number;
+  readonly humidityPercent: number;
+  readonly sunrise: string;
+  readonly sunset: string;
+  readonly days: readonly ForecastDay[];
+}
+
+/** Whether an office's forecast is there or could not be had (L2-049). `Pending` joins with journey 37. */
+export type ForecastState = 'Available' | 'Unavailable';
+
 /**
  * Whether an office's doors are open now, in its own time (L2-059): "Open", "Closing soon" in
  * its last hour, "Closed" outside its hours or on a weekend, "Closed today" on a holiday.
@@ -62,6 +89,9 @@ export interface Office {
   readonly teammates: readonly OfficeTeammate[];
   /** Its closures and local events from today, by date. */
   readonly closures: readonly OfficeClosure[];
+  readonly forecastState: ForecastState;
+  /** The weather in its city now and five days ahead; null unless `forecastState` is `Available`. */
+  readonly forecast: OfficeForecast | null;
 }
 
 /** The team's offices in the order they were added, and how many teammates work from one. */

@@ -49,3 +49,5 @@ export * from './lib/switch/switch';
 export * from './lib/office-card/office-card';
 export * from './lib/office-placeholder/office-placeholder';
 export * from './lib/office-status/office-status';
+export * from './lib/weather-now/weather-now';
+export * from './lib/forecast/forecast';
