@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using Mondino.Application.Joining;
 using Mondino.Application.Moments;
+using Mondino.Application.Offices;
 using Mondino.Application.Persistence;
 using Mondino.Application.SignIn;
 using Mondino.Application.Teammates;
@@ -203,6 +204,8 @@ public class MondinoApi : WebApplicationFactory<Program>
             {
                 services.RemoveAll<IWeatherSource>();
                 services.AddSingleton<IWeatherSource>(Weather);
+                services.RemoveAll<IOfficeForecastSource>();
+                services.AddSingleton<IOfficeForecastSource>(Weather);
             }
 
             if (UsesCalendars)
