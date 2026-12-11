@@ -62,8 +62,11 @@ opening hours, local holidays and a five-day forecast. The four designs under
 - **One Open-Meteo request serves a pin and an office, cached once by the rounded position.**
   `OpenMeteoWeatherSource` asks, for the position rounded to two decimal places and nothing else,
   the current temperature, apparent temperature, weather code, wind speed and relative humidity,
-  and the daily maximum, minimum, weather code, sunrise and sunset for five days, with
-  `timezone=auto` so Open-Meteo gives the city's own dates and times from the position alone. It
+  and the daily maximum, minimum, weather code, maximum wind speed, sunrise and sunset for five
+  days, with `timezone=auto` so Open-Meteo gives the city's own dates and times from the position
+  alone. (Journey 34 added the daily maximum wind, so a dry, windy day maps to `Wind` as a pin's
+  weather now does; and, since `timezone=auto` makes the current time the city's own, a pin's
+  `ObservedAt` is that time less the answer's `utc_offset_seconds`.) It
   answers a `CityWeather` (`Now`, a `Weather`, and the `OfficeForecast`'s other parts, or the
   forecast missing when the daily part is). `CachedWeatherSource` holds one entry per rounded
   position and implements both `IWeatherSource` (it gives `Now`) and `IOfficeForecastSource` (it
