@@ -1,0 +1,16 @@
+@if (days(); as days) {
+  <ol class="forecast">
+    @for (day of days; track day.date) {
+      <li>
+        <span class="forecast__day">{{ day.day }}</span>
+        <svg mo-weather-icon size="sm" [condition]="day.condition"></svg>
+        <span class="forecast__hi"><span class="visually-hidden">High </span>{{ day.high }}</span>
+        <span class="forecast__lo"><span class="visually-hidden">Low </span>{{ day.low }}</span>
+      </li>
+    }
+  </ol>
+} @else {
+  <p class="forecast forecast--note">
+    No forecast for {{ cityName() }} right now. We’ll try again on the hour.
+  </p>
+}

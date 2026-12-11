@@ -14,14 +14,21 @@ import {
   SETTINGS_STORE,
   type ClockFormat,
   type Office,
+  type OfficeSkyView,
   type OfficeView,
+  type TemperatureUnit,
 } from '@mondino/api';
 import { Button, EmptyState, OfficeCard, OfficePlaceholder, Skeleton } from '@mondino/components';
 import {
   defaultClockFormat,
+  defaultTemperatureUnit,
+  forecastDays,
   formatDay,
+  formatDegrees,
   formatOffset,
   formatTime,
+  formatWind,
+  isNightSky,
   localTime,
   officeCount,
   officeHoursLabel,
@@ -37,7 +44,8 @@ import { OfficesStore } from './offices-store';
  * counted under the heading. It is loaded under `TeamShell`, whose header and clock it shares; its
  * store and the HTTP client are its own, so they stay out of the initial bundle and go with it.
  * An avatar opens the Globe with that teammate's pin selected. Each office's time and status are
- * worked out each minute of the shell's one `CLOCK`; the page starts no timer (L2-059, L2-047).
+ * worked out each minute of the shell's one `CLOCK`, with its sky in the viewer's unit and clock;
+ * the page starts no timer (L2-059, L2-060, L2-047).
  */
 @Component({
   selector: 'mo-offices-page',
@@ -71,6 +79,11 @@ export class OfficesPage {
     () => this.settings.clockFormat() ?? defaultClockFormat(this.viewer()?.country ?? ''),
   );
 
+  /** The viewer's unit, as saved on Profile & Settings, or their country's (L2-019). */
+  private readonly unit = computed(
+    () => this.settings.temperatureUnit() ?? defaultTemperatureUnit(this.viewer()?.country ?? ''),
+  );
+
   /** The shared clock's minute: every office's time moves with it, and with nothing else. */
   private readonly now = computed(() => {
     this.clock.minute();
@@ -81,9 +94,10 @@ export class OfficesPage {
   protected readonly views = computed(() => {
     const now = this.now();
     const format = this.clockFormat();
+    const unit = this.unit();
     const viewerTimeZoneId = this.viewer()?.timeZoneId;
     return (this.store.offices()?.offices ?? []).map((office) =>
-      this.viewOf(office, now, format, viewerTimeZoneId),
+      this.viewOf(office, now, format, unit, viewerTimeZoneId),
     );
   });
 
@@ -108,6 +122,7 @@ export class OfficesPage {
     office: Office,
     now: number,
     format: ClockFormat,
+    unit: TemperatureUnit,
     viewerTimeZoneId: string | undefined,
   ): OfficeView {
     const timeZoneId = office.city.timeZoneId;
@@ -130,6 +145,47 @@ export class OfficesPage {
       day: `${formatDay(time)}${offset}`,
       status: officeStatus(office, office.closures, timeZoneId, now),
       hours: officeHoursLabel(office, format),
+      cityName: office.city.cityName,
+      sky: this.skyOf(office, now, time.hour, format, unit),
+    };
+  }
+
+  /**
+   * An office's sky in the viewer's unit and clock (L2-060): its weather now, in its night form
+   * when it is night there, sunrise and sunset in its own time, and its days from today there.
+   */
+  private skyOf(
+    office: Office,
+    now: number,
+    localHour: number,
+    format: ClockFormat,
+    unit: TemperatureUnit,
+  ): OfficeSkyView {
+    const forecast = office.forecastState === 'Available' ? office.forecast : null;
+    if (!forecast) return { state: 'unavailable' };
+    const clock = (time: string) => {
+      const [hour, minute] = time.split(':').map(Number);
+      return formatTime({ hour, minute }, format);
+    };
+    return {
+      state: 'available',
+      now: {
+        condition: forecast.now.condition,
+        night: isNightSky(localHour),
+        degrees: formatDegrees(forecast.now.temperatureC, unit),
+        feels: `Feels ${formatDegrees(forecast.feelsLikeC, unit)}`,
+        wind: formatWind(forecast.windKmh, unit),
+        humidity: `${Math.round(forecast.humidityPercent)}%`,
+      },
+      sunrise: clock(forecast.sunrise),
+      sunset: clock(forecast.sunset),
+      days: forecastDays(forecast.days, office.city.timeZoneId, now).map((day) => ({
+        date: day.date,
+        day: day.label,
+        condition: day.condition,
+        high: formatDegrees(day.highC, unit),
+        low: formatDegrees(day.lowC, unit),
+      })),
     };
   }
 

@@ -20,6 +20,25 @@ export interface OfficeClosureJson {
   date: string;
 }
 
+/** A day of an office's forecast, in the city's own date, in °C (L2-060). */
+export interface ForecastDayJson {
+  date: string;
+  condition: string;
+  highC: number;
+  lowC: number;
+}
+
+/** An office's weather now and five days ahead, in °C and km/h, sunrise and sunset in its own time. */
+export interface OfficeForecastJson {
+  now: { temperatureC: number; condition: string; observedAt: string };
+  feelsLikeC: number;
+  windKmh: number;
+  humidityPercent: number;
+  sunrise: string;
+  sunset: string;
+  days: ForecastDayJson[];
+}
+
 export interface OfficeJson {
   id: string;
   name: string;
@@ -32,6 +51,8 @@ export interface OfficeJson {
   isViewers: boolean;
   teammates: OfficeTeammateJson[];
   closures: OfficeClosureJson[];
+  forecastState: 'Available' | 'Unavailable';
+  forecast: OfficeForecastJson | null;
 }
 
 export interface OfficesJson {
@@ -68,6 +89,45 @@ export const OFFICE_ONLY_TEAMMATES: Record<string, string> = {
 
 const only = (name: string, colour: string) => teammate(name, colour, OFFICE_ONLY_TEAMMATES[name]);
 
+/** The five days from the cast's Monday, 27 October 2025, each a condition with its high and low. */
+function fiveDays(days: [string, number, number][]): ForecastDayJson[] {
+  return days.map(([condition, highC, lowC], i) => ({
+    date: `2025-10-${27 + i}`,
+    condition,
+    highC,
+    lowC,
+  }));
+}
+
+/** An office's sky as the cast has it (pages/offices/default), available. */
+function sky(
+  now: [string, number],
+  feelsLikeC: number,
+  windKmh: number,
+  humidityPercent: number,
+  sunrise: string,
+  sunset: string,
+  days: [string, number, number][],
+): Pick<OfficeJson, 'forecastState' | 'forecast'> {
+  return {
+    forecastState: 'Available',
+    forecast: {
+      now: { condition: now[0], temperatureC: now[1], observedAt: '2025-10-27T14:00:00+00:00' },
+      feelsLikeC,
+      windKmh,
+      humidityPercent,
+      sunrise,
+      sunset,
+      days: fiveDays(days),
+    },
+  };
+}
+
+/** An office whose city's weather the source could not give (pages/offices/weather-unavailable). */
+export function withoutWeather(office: OfficeJson): OfficeJson {
+  return { ...office, forecastState: 'Unavailable', forecast: null };
+}
+
 /** The cast's offices (docs/mocks/README.md, L2-058): Toronto, the HQ; Milan, Sofia's; Rome. */
 export const TORONTO: OfficeJson = {
   id: 'a1000000-0000-4000-8000-000000000001',
@@ -91,6 +151,13 @@ export const TORONTO: OfficeJson = {
     only('Daniel Okoro', 'teammate-10'),
   ],
   closures: [],
+  ...sky(['rain', 7], 3, 24, 86, '07:52', '18:12', [
+    ['rain', 9, 4],
+    ['cloudy', 8, 2],
+    ['partly-cloudy', 11, 3],
+    ['clear', 12, 6],
+    ['wind', 7, 1],
+  ]),
 };
 
 export const MILAN: OfficeJson = {
@@ -109,6 +176,13 @@ export const MILAN: OfficeJson = {
     only('Giulia Romano', 'teammate-7'),
   ],
   closures: [],
+  ...sky(['fog', 13], 12, 6, 92, '06:58', '17:04', [
+    ['fog', 14, 8],
+    ['cloudy', 15, 9],
+    ['rain', 13, 9],
+    ['showers', 12, 7],
+    ['clear', 15, 6],
+  ]),
 };
 
 export const ROME: OfficeJson = {
@@ -123,6 +197,13 @@ export const ROME: OfficeJson = {
   isViewers: false,
   teammates: [only('Marco Conti', 'teammate-3'), only('Chiara De Luca', 'teammate-11')],
   closures: [],
+  ...sky(['partly-cloudy', 18], 18, 11, 64, '06:38', '17:02', [
+    ['partly-cloudy', 19, 11],
+    ['clear', 20, 12],
+    ['storm', 18, 12],
+    ['showers', 17, 10],
+    ['clear', 19, 10],
+  ]),
 };
 
 /** An office no teammate works from (L2-058 criterion 6). */
@@ -143,6 +224,8 @@ export const BOLOGNA: OfficeJson = {
   isViewers: false,
   teammates: [],
   closures: [],
+  forecastState: 'Unavailable',
+  forecast: null,
 };
 
 /** Northwind's offices as the backend answers them: the cast's three unless others are given. */

@@ -2174,3 +2174,65 @@ the table's rows in `officeStatus`'s unit tests (3), "Closed today" on a holiday
 local event (4), the 12-hour clock (5), words with a ringed dot (6), "Closed" at 17:30 with no
 reload from the one clock (7), and Toronto across 2 November (8). Journey 33 is 100 (from 0).
 Total: 86 (86.4, rounded; it was 84.7, shown as 85).
+
+## Journey 34: Show an office's weather and the days ahead
+
+**What slowed it**
+
+- L2-060 criterion 4 (the night icon) had no mock: the design system's forecast page said "Not
+  drawn". `pages/offices/night` was drawn first, the cast's Monday at 22:05 UTC, when Milan and
+  Rome are probably asleep and Rome's partly cloudy sky takes the moon; the criterion now says
+  the weather now takes it and the forecast's days keep their day icons.
+- The unavailable mock styled the forecast's line with the weather now's `weather-now--note`,
+  another block's class. The mock and the design system gave it `forecast forecast--note` inside
+  the card's `office__forecast` before any component was written.
+- `timezone=auto`, which the ADR chose so the days and sunrise are the city's own, also turns
+  Open-Meteo's current time into the city's: a pin's `ObservedAt` would have moved by the offset.
+  It is now the local time less `utc_offset_seconds`, and a test of Toronto, 4 hours behind,
+  proves 14:00 UTC.
+- The mocks draw Toronto's Friday "Windy", which a daily weather code alone can never give: the
+  request gained the daily maximum wind, mapped by `WeatherConditionMapper` as the wind now is.
+- A template `@let` grew the initial bundle by 0.32 kB: its three runtime instructions live in
+  `@angular/core`, which is in `main`, though only the lazy Offices chunk uses them. `@if (…; as
+  sky)` narrows the same union with instructions `main` already has.
+- `every-screen-accessible.spec.ts` failed its ten light cases at `enlargeText` again, as journeys
+  32 and 33 recorded on `main` in this container; nothing else failed.
+
+**Lessons**
+
+1. **A new template control-flow block is a change to the initial bundle.** `@let` (and any
+   instruction no screen used before) is tree-shaken out of `@angular/core` until a lazy chunk
+   needs it, and then it lands in `main`. Build and read the chunk table after a template change,
+   not only after adding a component.
+2. **A source's own time zone changes every time it gives.** Asking for local dates
+   (`timezone=auto`) changed the meaning of a field another feature already read; check each
+   existing field of the answer when a request's parameters change.
+3. **Compare a mock's sky part by part, icons as shapes.** `mockOfficeSkies` reads each card's
+   weather now, sunrise and sunset, heading, days and notes from the mock, the icons through
+   `shapesOf`, so one comparison per state proves the night form, °F, the 12-hour clock and the
+   unavailable words, and a redrawn mock fails it.
+
+**Earlier lessons applied**
+
+- *Read the build's chunk table* (journey 1): it caught the `@let`; the initial bundle is
+  281.31 kB before and after, and the Offices chunk grew from 17.2 kB to 24.5 kB with the sky,
+  its two components and its helpers.
+- *Bring the docs in line first* (journey 1, lesson 6) and *pick a mock's date from the cast's
+  real calendars* (journey 33, lesson 2): the night mock, the forecast's note class, the design,
+  the ADR's request and L2-060 criterion 4 were one commit before any code.
+- *Read what an earlier slice already sent* (journey 33, lesson 4): the cache, its breaker and
+  `WeatherPlaces` were reused; the cache now holds one `CityWeather` per city and serves both
+  interfaces, so a pin and an office in one city make one call, proven in both orders.
+- *When a slice is green before its code, break the setting it reads* (journey 16, lesson 5) and
+  *break a slice with a copy* (journey 23, lesson 1): the night spec passed at once, so the night
+  form was turned off in a copy of the page and the spec seen to fail on the moon's path.
+- *Count a breaker's calls relative to the breaker* (journey 26, lesson 1): every call count is the
+  difference from the requests before the read, never the team's city count.
+- *Never pipe the verify script* (journey 18, lesson 1): verify's exit code was read from its log.
+
+**Progress:** 6 of 7 criteria of L2-060 proven, and criterion 1 of L2-064: Toronto's weather now,
+"Rainy", "Feels 3°", "24 km/h", "86%", sunrise and sunset (1), °F and mph (2), five days with
+"High 9°" and "Low 4°" (3), the night icon (4), unavailable with the time and status kept (5),
+one call for a pin and an office (7), and a request carrying the rounded position alone (L2-064
+criterion 1). Criterion 6, an office just added, is journey 37's. Journey 34 is 100 (from 0).
+Total: 89 (89.2, rounded; it was 86.4, shown as 86).

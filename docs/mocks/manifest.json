@@ -230,6 +230,7 @@
         "closures-open",
         "after-hours",
         "closed-today",
+        "night",
         "weather-unavailable",
         "fahrenheit-12-hour",
         "just-added",

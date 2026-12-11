@@ -147,7 +147,7 @@ Every L2 requirement, L2-001 to L2-065, is realised by exactly one feature.
   answers an `OfficesDto`: the offices in the order added, each an `OfficeDto` (name, street
   address, city with its time zone, desks, `OpensAt` and `ClosesAt`, `IsHeadquarters`,
   `IsViewers`, its teammates as `OfficeTeammateDto` with name, initials and colour only, its
-  `Forecast` and `ForecastState` (`Available`, `Unavailable`, `Pending`) and its `Closures`), and
+  `Forecast` and `ForecastState` (`Available`, `Unavailable`, and `Pending` from journey 37) and its `Closures`), and
   `InOfficeCount`. `GET .../offices/{officeId}` answers one; `POST .../offices` adds one (201,
   any teammate, at most 50 a team, `office_limit_reached`); `POST .../office-city-searches`
   answers at most five cities from `ICityDirectory.SearchAll`, the bundled directory of the

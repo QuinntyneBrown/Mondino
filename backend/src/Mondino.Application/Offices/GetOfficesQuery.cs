@@ -18,8 +18,9 @@ public sealed record OfficesDto(IReadOnlyList<OfficeDto> Offices, int InOfficeCo
 /// An office as its team sees it: who and where. Its street address is shown to its team and sent
 /// to no outside source (L2-064); its hours are in its own time, <c>"09:00"</c>; it carries its
 /// city's time zone and no local time or status, which the browser works out (L2-059), from these
-/// and its closures. Its forecast joins with journey 34; its closures are answered empty until the
-/// calendars fill them with journey 35.
+/// and its closures. Its forecast is the weather in its city now and five days ahead, or null with
+/// <see cref="ForecastState.Unavailable"/> when the source has none (L2-060); its closures are
+/// answered empty until the calendars fill them with journey 35.
 /// </summary>
 public sealed record OfficeDto(
     Guid Id,
@@ -32,7 +33,9 @@ public sealed record OfficeDto(
     bool IsHeadquarters,
     bool IsViewers,
     IReadOnlyList<OfficeTeammateDto> Teammates,
-    IReadOnlyList<OfficeClosureDto> Closures);
+    IReadOnlyList<OfficeClosureDto> Closures,
+    ForecastState ForecastState,
+    OfficeForecastDto? Forecast);
 
 /// <summary>
 /// A closure or local event at an office (L2-061): its kind, <c>"holiday"</c> or
@@ -50,7 +53,8 @@ public sealed record OfficeCityDto(string CityName, string? Region, string Count
 /// </summary>
 public sealed record OfficeTeammateDto(Guid TeammateId, string Name, string Initials, string Colour);
 
-internal sealed class GetOfficesQueryHandler(IAppDbContext database, ICurrentTeammate currentTeammate)
+internal sealed class GetOfficesQueryHandler(
+    IAppDbContext database, ICurrentTeammate currentTeammate, OfficeConditionsReader conditions)
     : IRequestHandler<GetOfficesQuery, OfficesDto>
 {
     public async Task<OfficesDto> Handle(GetOfficesQuery request, CancellationToken cancellationToken)
@@ -74,6 +78,8 @@ internal sealed class GetOfficesQueryHandler(IAppDbContext database, ICurrentTea
                 o.City.Region,
                 o.City.CountryCode,
                 o.City.TimeZoneId,
+                o.City.Latitude,
+                o.City.Longitude,
                 o.Desks,
                 o.OpensAt,
                 o.ClosesAt,
@@ -90,23 +96,33 @@ internal sealed class GetOfficesQueryHandler(IAppDbContext database, ICurrentTea
         var byOffice = teammates.ToLookup(t => t.OfficeId!.Value);
         var officeIds = offices.Select(o => o.Id).ToHashSet();
 
+        // The weather once per city, in parallel; the position goes to the source and never to the browser.
+        var forecasts = await conditions.ForecastsAtAsync(
+            offices.Select(o => (o.Latitude, o.Longitude)), cancellationToken);
+
         return new OfficesDto(
-            offices.Select(o => new OfficeDto(
-                o.Id,
-                o.Name,
-                o.StreetAddress,
-                new OfficeCityDto(o.CityName, o.Region, o.CountryCode, o.TimeZoneId),
-                o.Desks,
-                Clock(o.OpensAt),
-                Clock(o.ClosesAt),
-                o.IsHeadquarters,
-                viewer.OfficeId == o.Id,
-                // The viewer first, as the mocks draw Sofia in Milan, then in the order they joined.
-                byOffice[o.Id]
-                    .OrderBy(t => t.Id != currentTeammate.TeammateId)
-                    .Select(t => new OfficeTeammateDto(t.Id, t.Name, TeammateInitials.Of(t.Name), t.Colour))
-                    .ToList(),
-                [])).ToList(),
+            offices.Select(o =>
+            {
+                var (state, forecast) = OfficeConditionsReader.Of(forecasts, o.Latitude, o.Longitude);
+                return new OfficeDto(
+                    o.Id,
+                    o.Name,
+                    o.StreetAddress,
+                    new OfficeCityDto(o.CityName, o.Region, o.CountryCode, o.TimeZoneId),
+                    o.Desks,
+                    Clock(o.OpensAt),
+                    Clock(o.ClosesAt),
+                    o.IsHeadquarters,
+                    viewer.OfficeId == o.Id,
+                    // The viewer first, as the mocks draw Sofia in Milan, then in the order they joined.
+                    byOffice[o.Id]
+                        .OrderBy(t => t.Id != currentTeammate.TeammateId)
+                        .Select(t => new OfficeTeammateDto(t.Id, t.Name, TeammateInitials.Of(t.Name), t.Colour))
+                        .ToList(),
+                    [],
+                    state,
+                    forecast);
+            }).ToList(),
             teammates.Count(t => officeIds.Contains(t.OfficeId!.Value)));
     }
 

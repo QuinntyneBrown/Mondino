@@ -1321,6 +1321,7 @@ code { font: var(--text-code); background: var(--color-bg-subtle); padding: 0 va
 .forecast li .icon { margin: var(--space-1) 0; }
 .forecast__hi { font: var(--text-label-strong); }
 .forecast__lo { font: var(--text-caption); color: var(--color-fg-muted); }
+.forecast--note { display: block; font: var(--text-body-sm); color: var(--color-fg-muted); }
 .forecast--pending li { padding: 0; }
 .forecast--pending .skeleton { width: 100%; height: var(--space-16); border-radius: var(--radius-lg); }
 @media (min-width: 36rem) { .forecast { gap: var(--space-2); } }

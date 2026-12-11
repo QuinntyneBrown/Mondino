@@ -1,0 +1,45 @@
+// The forecast (docs/design-system/components/forecast): five equal columns in one row, each day
+// over its icon, its high and its muted low.
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+.forecast {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+.forecast li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-1-5) 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.forecast__day {
+  font: var(--text-caption);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-fg-muted);
+}
+.forecast li .icon {
+  margin: var(--space-1) 0;
+}
+.forecast__hi {
+  font: var(--text-label-strong);
+}
+.forecast__lo {
+  font: var(--text-caption);
+  color: var(--color-fg-muted);
+}
+.forecast--note {
+  display: block;
+  font: var(--text-body-sm);
+  color: var(--color-fg-muted);
+}
+@media (min-width: bp.$sm) {
+  .forecast {
+    gap: var(--space-2);
+  }
+}

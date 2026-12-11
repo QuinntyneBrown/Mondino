@@ -461,3 +461,92 @@ export function mockOfficeTimes(path: string): MockOfficeTime[] {
       };
     });
 }
+
+/** A day of an office's forecast as a mock draws it: its day, its icon and the words read for its high and low. */
+export interface MockForecastDay {
+  day: string;
+  icon: string[];
+  iconName: string;
+  high: string;
+  low: string;
+}
+
+/** The sky column of an office's card, as a mock draws it (L2-060). */
+export interface MockOfficeSky {
+  name: string;
+  /** The weather now: its icon's shapes and name, the temperature, and "Feels 3°", "Wind 24 km/h", "Humidity 86%". */
+  now: { icon: string[]; iconName: string; temperature: string; more: string[] } | null;
+  /** "Sunrise 07:52 Sunset 18:12". */
+  sun: string | null;
+  /** The forecast's heading for assistive technology: "Five days in Toronto". */
+  forecastHeading: string | null;
+  days: MockForecastDay[];
+  /** "Weather unavailable for Toronto." */
+  weatherNote: string | null;
+  /** "No forecast for Toronto right now. We’ll try again on the hour." */
+  forecastNote: string | null;
+}
+
+/** An element's text with each hidden word kept: "Wind 24 km/h", "High 9°". */
+function spokenText(markup: string): string {
+  return markup
+    .replace(/<svg[\s\S]*?<\/svg>/g, '')
+    .replace(/<br\s*\/?>/g, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Each office card's sky in a mock, in the order of the cards. */
+export function mockOfficeSkies(path: string): MockOfficeSky[] {
+  return mockMarkup(path)
+    .split('<section class="office"')
+    .slice(1)
+    .map((card) => {
+      const now =
+        /<div class="weather-now">(<svg[^>]*>[\s\S]*?<\/svg>)([\s\S]*?)<\/div><\/div>/.exec(card);
+      const more = now
+        ? [
+            ...(/<p class="weather-now__more">([\s\S]*?)<\/p>/.exec(now[2])?.[1] ?? '').matchAll(
+              /<span>([\s\S]*?(?:<\/span>[^<]*)?)<\/span>/g,
+            ),
+          ].map(([, span]) => spokenText(span))
+        : [];
+      const list = /<ol class="forecast">([\s\S]*?)<\/ol>/.exec(card)?.[1] ?? '';
+      const days = [...list.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, day]) => {
+        const icon = /<svg[^>]*>[\s\S]*?<\/svg>/.exec(day)?.[0] ?? '';
+        return {
+          day: textOf(day, 'forecast__day') ?? '',
+          icon: shapesOf(icon),
+          iconName: /aria-label="([^"]*)"/.exec(icon)?.[1] ?? '',
+          high: spokenText(
+            /<span class="forecast__hi">([\s\S]*?<\/span>[^<]*)<\/span>/.exec(day)?.[1] ?? '',
+          ),
+          low: spokenText(
+            /<span class="forecast__lo">([\s\S]*?<\/span>[^<]*)<\/span>/.exec(day)?.[1] ?? '',
+          ),
+        };
+      });
+      const sun = /<p class="office__sun">([\s\S]*?)<\/p>/.exec(card)?.[1];
+      return {
+        name: textOf(card, 'office__name') ?? '',
+        now: now
+          ? {
+              icon: shapesOf(now[1]),
+              iconName: /aria-label="([^"]*)"/.exec(now[1])?.[1] ?? '',
+              temperature: textOf(now[2], 'weather-now__temp') ?? '',
+              more,
+            }
+          : null,
+        sun: sun === undefined ? null : spokenText(sun),
+        forecastHeading:
+          /<div class="office__forecast"><h3 class="visually-hidden">([^<]*)<\/h3>/.exec(
+            card,
+          )?.[1] ?? null,
+        days,
+        weatherNote:
+          /<p class="weather-now weather-now--note">([^<]*)<\/p>/.exec(card)?.[1] ?? null,
+        forecastNote: /<p class="forecast forecast--note">([^<]*)<\/p>/.exec(card)?.[1] ?? null,
+      };
+    });
+}

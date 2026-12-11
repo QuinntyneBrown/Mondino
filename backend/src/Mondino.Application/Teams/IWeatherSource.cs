@@ -22,7 +22,8 @@ public sealed record WeatherDto(double TemperatureC, string Condition, DateTimeO
     public static WeatherDto? From(Weather? weather) =>
         weather is null ? null : new(weather.TemperatureC, NameOf(weather.Condition), weather.ObservedAt);
 
-    private static string NameOf(WeatherCondition condition) => condition switch
+    /// <summary>A condition as the web app names it: "partly-cloudy".</summary>
+    public static string NameOf(WeatherCondition condition) => condition switch
     {
         WeatherCondition.Clear => "clear",
         WeatherCondition.PartlyCloudy => "partly-cloudy",

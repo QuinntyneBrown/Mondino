@@ -1,5 +1,5 @@
-// An office on Offices (docs/design-system/components/office): one card, who and where in its
-// first column; three columns from 992 px, one under it.
+// An office on Offices (docs/design-system/components/office): one card, who and where, its time
+// and its sky; three columns from 992 px, one under it.
 @use 'breakpoints' as bp;
 
 :host {
@@ -104,6 +104,23 @@
   font: var(--text-body-sm);
   color: var(--color-fg-muted);
   font-variant-numeric: tabular-nums;
+}
+// The office's sky: the weather now with sunrise and sunset beside it, wrapping under it when
+// the column is narrow, and five days under them.
+.office__sky {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.office__sun {
+  font: var(--text-caption);
+  color: var(--color-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.office__forecast {
+  margin-top: var(--space-4);
 }
 // "HQ" and "Your office", in words beside the name.
 .badge {

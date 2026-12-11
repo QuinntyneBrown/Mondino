@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Mondino.Application.Cities;
 using Mondino.Application.Joining;
 using Mondino.Application.Moments;
+using Mondino.Application.Offices;
 using Mondino.Application.Persistence;
 using Mondino.Application.SignIn;
 using Mondino.Application.Teammates;
@@ -84,7 +85,10 @@ public static class DependencyInjection
         services.AddHttpClient(OpenMeteoWeatherSource.ClientName, client => client.Timeout = Timeout.InfiniteTimeSpan)
             .RemoveAllLoggers();
         services.AddSingleton<OpenMeteoWeatherSource>();
-        services.AddSingleton<IWeatherSource, CachedWeatherSource>();
+        // One cache for a pin's weather and an office's forecast: one call per city serves both (docs/adr/0032).
+        services.AddSingleton<CachedWeatherSource>();
+        services.AddSingleton<IWeatherSource>(provider => provider.GetRequiredService<CachedWeatherSource>());
+        services.AddSingleton<IOfficeForecastSource>(provider => provider.GetRequiredService<CachedWeatherSource>());
 
         // The calendars moments are found in (docs/adr/0019): Mondino's own, and the public holiday
         // source behind its timeout, cache and breaker (<c>HolidaySource:*</c>). Its client logs nothing.

@@ -69,7 +69,9 @@ status, and says the weather or forecast is unavailable.
   `Sunrise` and `Sunset` (`"07:52"`), and `Days` (`Date`, `Condition` as the web app's word,
   `HighC`, `LowC`). Temperatures travel in °C only.
 - **`ForecastState`** — `Available`, `Unavailable` or `Pending`. `OfficeDto.Forecast` is null
-  unless the state is `Available`.
+  unless the state is `Available`. Journey 34 builds `Available` and `Unavailable`, which every
+  read answers; `Pending` joins with journey 37, whose `POST .../offices` is the only answer that
+  carries it.
 - **`OfficeClosureDto`** — `Kind` (`holiday` or `local-event`), `Title` (at most 80 characters),
   `Detail` (at most 160) and `Date` (`2025-11-01`, local to the office's place).
 - **`GetOfficeQuery`** and **`GetOfficeQueryHandler`** — one office by id, with its forecast and
@@ -79,10 +81,14 @@ status, and says the weather or forecast is unavailable.
 
 - **`OpenMeteoWeatherSource`** — the existing client (`weather-source`), now asking in one
   request for the current temperature, apparent temperature, weather code, wind speed and
-  relative humidity, and the daily maximum, minimum, weather code, sunrise and sunset for five
-  days, with `timezone=auto` so the dates and times are the city's own. It answers a
-  `CityWeather`, mapping each weather code with `WeatherConditionMapper`
-  (`weather/show-weather`). It sends the rounded position and nothing else (ADR 0015, ADR 0032).
+  relative humidity, and the daily maximum, minimum, weather code, maximum wind speed, sunrise and
+  sunset for five days, with `timezone=auto` so the dates and times are the city's own. It answers
+  a `CityWeather`, mapping each weather code with `WeatherConditionMapper`
+  (`weather/show-weather`): the weather now with the wind now, and each day with its maximum wind,
+  so a dry, windy day is `Wind` as the mocks draw Toronto's Friday. With `timezone=auto` the
+  current time is the city's own, so `ObservedAt` is it less the answer's `utc_offset_seconds`. A
+  daily part that is missing or short of five days leaves the forecast out, and the pin's weather
+  stands. It sends the rounded position and nothing else (ADR 0015, ADR 0032).
 - **`CachedWeatherSource`** — the existing decorator, now implementing both `IWeatherSource` (it
   gives `CityWeather.Now`) and `IOfficeForecastSource` (it gives `CityWeather.Forecast`), one
   instance registered for both. One entry per rounded position: fresh for 15 minutes, and while
@@ -102,12 +108,19 @@ by the rounded position (ADR 0032).
 
 - **`OfficeForecast`**, **`ForecastDay`**, **`ForecastState`**, **`OfficeClosure`** — the DTOs'
   shapes.
+- **`OfficeSkyView`**, **`WeatherNowView`**, **`ForecastDayView`** — the sky as the card draws
+  it, on `OfficeView.sky` beside `OfficeView.cityName`: `available`, with the weather now in the
+  viewer's unit, sunrise and sunset on the viewer's clock and the days from today; or
+  `unavailable`.
 
 ### Frontend — `@mondino/domain`
 
 - **`formatTemperature`**, **`weatherWord`** and **`isNightSky`** (`weather/`) — reused; the unit
   is the viewer's, and the night form of the icon follows the office's local hour.
 - **`formatWind(kmh, unit)`** — "24 km/h", or "15 mph" when the viewer's unit is °F.
+- **`forecastDays(days, timeZoneId, now)`** (`weather/`) — new: the forecast's days from today
+  in the office's place, at most five, each labelled "Today" or its short weekday ("Tue"); a
+  forecast read before midnight there and shown after it drops its first day.
 - **`nextClosure(closures, timeZoneId, now)`** (`moments/`) — new: the first closure from today
   in the office's place, or null.
 - **`daysUntil(date, timeZoneId, now)`** and **`whenLabel(date, daysAhead)`** (`moments/`) —
@@ -116,14 +129,17 @@ by the rounded position (ADR 0032).
 
 ### Frontend — `@mondino/components`
 
-- **`WeatherNow`** (`mo-weather-now`) — the condition's `WeatherIcon` (its night form at night),
+- **`WeatherNow`** (`mo-weather-now`) — the condition's `WeatherIcon` (its night form at night in
+  the office's city, `isNightSky` of its local hour, `pages/offices/night`; the forecast's days keep
+  their day icons),
   the temperature, "Feels 3°", the wind and the humidity, each named for assistive technology
   ("Wind", "Humidity"); for `Unavailable`, "Weather unavailable for Toronto."; for `Pending`,
   placeholders with "Weather for Bologna is on its way." given to assistive technology.
 - **`Forecast`** (`mo-forecast`, block `forecast`) — an ordered list of five days, each with its
   day ("Today", "Tue"), its condition's icon named by its word, and its high and low read as "High
   9°" and "Low 4°"; for `Unavailable`, "No forecast for Toronto right now. We’ll try again on the
-  hour."
+  hour.", a paragraph `forecast forecast--note`. The card holds it in its `office__forecast`, with a
+  visually hidden heading, "Five days in Toronto", over the list.
 - **`OfficeCard`** — its third column holds `WeatherNow`, sunrise and sunset (left out when
   unavailable) and `Forecast`; under the columns, the closures as a `details` element, "3
   upcoming closures and events", whose rows give each one's date, title and detail as text. The
