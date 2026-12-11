@@ -28,11 +28,14 @@ public sealed class WeatherSourceTests
         Assert.Equal(13.2, luca.GetProperty("weather").GetProperty("temperatureC").GetDouble());
         Assert.Equal("fog", luca.GetProperty("weather").GetProperty("condition").GetString());
 
-        // And the source was asked once per city, for the current reading at a rounded position and nothing else
+        // And the source was asked once per city, for the weather now and five days ahead at a rounded position and nothing else (docs/adr/0032)
         Assert.Equal(14, api.OpenMeteo.Requests.Count);
         var milan = api.OpenMeteo.Requests.Single(request => request.RequestUri!.Query.Contains("latitude=45.46", StringComparison.Ordinal));
         Assert.Equal(
-            "https://api.open-meteo.com/v1/forecast?latitude=45.46&longitude=9.19&current=temperature_2m,weather_code,wind_speed_10m",
+            "https://api.open-meteo.com/v1/forecast?latitude=45.46&longitude=9.19"
+            + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m"
+            + "&daily=weather_code,temperature_2m_max,temperature_2m_min,wind_speed_10m_max,sunrise,sunset"
+            + "&forecast_days=5&timezone=auto",
             milan.RequestUri!.ToString());
         Assert.DoesNotContain(milan.Headers, header => header.Key is "Cookie" or "Authorization");
         Assert.All(api.OpenMeteo.Requests, request =>

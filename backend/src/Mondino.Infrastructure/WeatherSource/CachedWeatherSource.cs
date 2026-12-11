@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Options;
+using Mondino.Application.Offices;
 using Mondino.Application.Teams;
+using Mondino.Domain.Offices;
 using Mondino.Domain.Teams;
 using Mondino.Infrastructure.OutsideSources;
 
@@ -7,8 +9,10 @@ namespace Mondino.Infrastructure.WeatherSource;
 
 /// <summary>
 /// The weather source behind a 5-second timeout, a cache and a breaker (docs/adr/0015,
-/// docs/adr/0026). Weather is fresh 15 minutes per city, by its position rounded to two decimal
-/// places, so two teammates in one city share one call (L2-050); concurrent reads of one city share
+/// docs/adr/0026), for a pin's weather now and an office's forecast alike (docs/adr/0032): one
+/// answer per city serves both. Weather is fresh 15 minutes per city, by its position rounded to two
+/// decimal places, so two teammates in one city, or a teammate and an office there, share one call
+/// (L2-050, L2-060); concurrent reads of one city share
 /// one call, and none is queued. While the source fails, times out or its breaker is open, the
 /// city's last good answer is given if it was read under 3 hours ago, and otherwise none (L2-049).
 /// A caller whose token is cancelled stops waiting; the call goes on for the others. At most
@@ -16,7 +20,7 @@ namespace Mondino.Infrastructure.WeatherSource;
 /// <see cref="SourceTelemetry"/> as <c>weather</c> (docs/adr/0031).
 /// </summary>
 internal sealed class CachedWeatherSource(
-    OpenMeteoWeatherSource source, IOptions<OutsideSourceOptions> options, TimeProvider time, SourceTelemetry telemetry) : IWeatherSource
+    OpenMeteoWeatherSource source, IOptions<OutsideSourceOptions> options, TimeProvider time, SourceTelemetry telemetry) : IWeatherSource, IOfficeForecastSource
 {
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
     public static readonly TimeSpan FreshFor = TimeSpan.FromMinutes(15);
@@ -27,11 +31,17 @@ internal sealed class CachedWeatherSource(
     private readonly Lock gate = new();
     private readonly SourceBreaker breaker = new(options, time);
 
-    public Task<Weather?> GetCurrentAsync(Position position, CancellationToken cancellationToken)
+    public async Task<Weather?> GetCurrentAsync(Position position, CancellationToken cancellationToken) =>
+        (await GetAsync(position, cancellationToken))?.Now;
+
+    public async Task<OfficeForecast?> GetForecastAsync(Position position, CancellationToken cancellationToken) =>
+        (await GetAsync(position, cancellationToken))?.Forecast;
+
+    private Task<CityWeather?> GetAsync(Position position, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(position);
         var key = WeatherPlaces.Of(position.Latitude, position.Longitude);
-        TaskCompletionSource<Weather?> pending;
+        TaskCompletionSource<CityWeather?> pending;
         lock (gate)
         {
             var now = time.GetUtcNow();
@@ -55,7 +65,7 @@ internal sealed class CachedWeatherSource(
             }
 
             // Shared by every read of the city until it answers; no caller's cancellation ends it.
-            pending = new TaskCompletionSource<Weather?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            pending = new TaskCompletionSource<CityWeather?>(TaskCreationOptions.RunContinuationsAsynchronously);
             entry.Reading = pending.Task;
             entry.FreshUntil = now + FreshFor;
         }
@@ -64,16 +74,16 @@ internal sealed class CachedWeatherSource(
         return pending.Task.WaitAsync(cancellationToken);
     }
 
-    private async Task ReadAsync(Position key, TaskCompletionSource<Weather?> pending)
+    private async Task ReadAsync(Position key, TaskCompletionSource<CityWeather?> pending)
     {
-        Weather? weather = null;
+        CityWeather? weather = null;
         var call = telemetry.Start(SourceTelemetry.Weather);
         try
         {
             using var timeout = new CancellationTokenSource(Timeout, time);
             try
             {
-                weather = await source.GetCurrentAsync(key, timeout.Token);
+                weather = await source.GetAsync(key, timeout.Token);
                 call.End(weather is null ? SourceOutcome.Failure : SourceOutcome.Success);
             }
             catch (OperationCanceledException) when (timeout.IsCancellationRequested)
@@ -89,7 +99,7 @@ internal sealed class CachedWeatherSource(
         }
         finally
         {
-            Weather? answer;
+            CityWeather? answer;
             lock (gate)
             {
                 var now = time.GetUtcNow();
@@ -123,7 +133,7 @@ internal sealed class CachedWeatherSource(
     }
 
     /// <summary>The city's last good answer, if it was read under 3 hours ago.</summary>
-    private static Weather? Older(Entry? entry, DateTimeOffset now) =>
+    private static CityWeather? Older(Entry? entry, DateTimeOffset now) =>
         entry?.Kept is { } kept && now - entry.KeptAt < ServedFor ? kept : null;
 
     /// <summary>Whether a city's read is in flight or still fresh.</summary>
@@ -156,11 +166,11 @@ internal sealed class CachedWeatherSource(
     /// <summary>A city's read: the one in flight or fresh, and the last good answer with when it was read.</summary>
     private sealed class Entry
     {
-        public Task<Weather?>? Reading { get; set; }
+        public Task<CityWeather?>? Reading { get; set; }
 
         public DateTimeOffset FreshUntil { get; set; }
 
-        public Weather? Kept { get; set; }
+        public CityWeather? Kept { get; set; }
 
         public DateTimeOffset KeptAt { get; set; }
     }
