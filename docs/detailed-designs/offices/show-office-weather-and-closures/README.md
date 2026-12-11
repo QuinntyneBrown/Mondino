@@ -108,6 +108,10 @@ by the rounded position (ADR 0032).
 
 - **`OfficeForecast`**, **`ForecastDay`**, **`ForecastState`**, **`OfficeClosure`** — the DTOs'
   shapes.
+- **`OfficeSkyView`**, **`WeatherNowView`**, **`ForecastDayView`** — the sky as the card draws
+  it, on `OfficeView.sky` beside `OfficeView.cityName`: `available`, with the weather now in the
+  viewer's unit, sunrise and sunset on the viewer's clock and the days from today; or
+  `unavailable`.
 
 ### Frontend — `@mondino/domain`
 
